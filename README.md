@@ -2,7 +2,7 @@
 
 > A simple, private daily planner for your expenses and medication — works like a phone app, no sign-up needed.
 
-[![Open & Install App](https://img.shields.io/badge/🚀_LAUNCH_APP-Open_Daily_Planner-059669?style=for-the-badge)](https://p123-4.github.io/finance-health-planner/)
+[![Open & Install App](https://img.shields.io/badge/🚀_LAUNCH_APP-Open_Daily_Planner-059669?style=for-the-badge)](https://tinyurl.com/finance-health-track)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Storage: 100% Local](https://img.shields.io/badge/Privacy-100%25%20On--Device-emerald.svg)](docs/PRIVACY.md)
 
@@ -10,7 +10,7 @@
 
 ## 📱 Launch & Install the App (Zero Sign-up)
 
-👉 **[Click Here to Open the App](https://p123-4.github.io/finance-health-planner/)**
+👉 **[Click Here to Open the App](https://tinyurl.com/finance-health-track)**
 
 ### How to Install on Your Phone (Works Like a Real App):
 
