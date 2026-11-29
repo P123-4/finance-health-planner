@@ -3,327 +3,479 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Daily Balance & Health Hub</title>
-  
-  <!-- PWA & Mobile Meta Tags -->
+  <title>Daily Balance &amp; Health Hub</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
-  <meta name="theme-color" content="#064e3b">
+  <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Daily Planner">
-
-  <!-- Tailwind CSS & Plus Jakarta Sans Font -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            fin: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b'
-            },
-            med: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              800: '#115e59',
-              900: '#134e4a'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      background: #0a0f1e;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    /* Smooth transitions and safe area padding */
-    .pb-safe { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
+
+    /* ── Animated mesh gradient background ── */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #0a0f1e;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .mesh-bg::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.18) 0%, transparent 70%);
+      top: -200px; left: -150px;
+      animation: orb1 12s ease-in-out infinite alternate;
+    }
+    .mesh-bg::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20,184,166,0.15) 0%, transparent 70%);
+      bottom: -150px; right: -100px;
+      animation: orb2 15s ease-in-out infinite alternate;
+    }
+    .orb3 {
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: orb3 18s ease-in-out infinite alternate;
+    }
+    @keyframes orb1 { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(80px,60px) scale(1.2)} }
+    @keyframes orb2 { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(-60px,-80px) scale(1.15)} }
+    @keyframes orb3 { 0%{transform:translate(-50%,-50%) scale(1)} 100%{transform:translate(-45%,-55%) scale(1.3)} }
+
+    /* ── Glass card ── */
+    .glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+    }
+    .glass-light {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+    }
+    .glass-dark {
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+    }
+
+    /* ── Glow effects ── */
+    .glow-green { box-shadow: 0 0 24px rgba(16,185,129,0.3), 0 4px 16px rgba(0,0,0,0.4); }
+    .glow-teal  { box-shadow: 0 0 24px rgba(20,184,166,0.3), 0 4px 16px rgba(0,0,0,0.4); }
+    .glow-soft  { box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    .text-glow-green { text-shadow: 0 0 20px rgba(52,211,153,0.6); }
+    .text-glow-teal  { text-shadow: 0 0 20px rgba(45,212,191,0.6); }
+
+    /* ── Shimmer on card hover ── */
+    .shimmer-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .shimmer-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -75%;
+      width: 50%; height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s ease;
+      pointer-events: none;
+    }
+    .shimmer-card:hover::before { left: 150%; }
+    .shimmer-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+
+    /* ── Tab fade-slide animation ── */
+    .tab-view { animation: tabIn 0.3s cubic-bezier(0.4,0,0.2,1) both; }
+    @keyframes tabIn {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── Bottom nav ── */
+    .pb-safe { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+    .bottom-nav {
+      background: rgba(10,15,30,0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* ── Top header ── */
+    .top-header {
+      background: rgba(10,15,30,0.8);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    /* ── Animated progress bar ── */
+    .prog-bar { transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+
+    /* ── Input fields styled for dark ── */
+    .dark-input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .dark-input::placeholder { color: rgba(148,163,184,0.6); }
+    .dark-input:focus {
+      border-color: rgba(16,185,129,0.6);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
+    }
+    .dark-select {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      width: 100%;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+    .dark-select option { background: #1e293b; color: #f1f5f9; }
+
+    /* ── Pulsing dot ── */
+    @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+    .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+    /* ── Number count-up ── */
+    @keyframes countUp { from { opacity:0; transform:scale(0.8) } to { opacity:1; transform:scale(1) } }
+    .count-anim { animation: countUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+    /* ── Gradient text ── */
+    .grad-text-green {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .grad-text-teal {
+      background: linear-gradient(135deg, #2dd4bf, #0d9488);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .grad-text-white {
+      background: linear-gradient(135deg, #ffffff, #cbd5e1);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ── Button styles ── */
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 11px 16px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(16,185,129,0.35);
+    }
+    .btn-green:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(16,185,129,0.5); }
+    .btn-green:active { transform: scale(0.97); }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #14b8a6, #0d9488);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 11px 16px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(20,184,166,0.35);
+    }
+    .btn-teal:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(20,184,166,0.5); }
+    .btn-teal:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.07);
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 11px 16px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    /* ── Label style ── */
+    .field-label { font-size: 11px; font-weight: 700; color: rgba(148,163,184,0.9); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; display: block; }
+
+    /* ── Status badge ── */
+    .badge-taken   { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-skipped { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-pending { background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid rgba(100,116,139,0.2); }
+
+    /* ── Hero metric value ── */
+    .hero-num { font-size: 2.4rem; font-weight: 900; line-height: 1; }
+    @media (min-width: 640px) { .hero-num { font-size: 3rem; } }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-200">
+<body>
+
+  <!-- Animated background -->
+  <div class="mesh-bg"><div class="orb3"></div></div>
+
+  <!-- Page wrapper -->
+  <div style="position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;">
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      
-      <!-- Brand Logo & Title -->
-      <div class="flex items-center space-x-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-fin-600 via-med-600 to-teal-500 text-white flex items-center justify-center font-black text-sm shadow-sm ring-2 ring-emerald-500/20">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+  <header class="top-header sticky top-0 z-40">
+    <div style="max-width:960px;margin:0 auto;padding:0 16px;height:60px;display:flex;align-items:center;justify-content:space-between;">
+
+      <!-- Brand -->
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#10b981,#14b8a6);display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(16,185,129,0.4);">
+          <svg width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-slate-900 text-base tracking-tight">Daily Balance</span>
-            <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-med-50 text-med-700 border border-med-100">&bull; Health Hub</span>
-          </div>
-          <span class="text-[11px] text-slate-400 font-medium hidden sm:block">Money &amp; Medicine &bull; 100% Local</span>
+          <div style="font-size:15px;font-weight:800;color:#f1f5f9;line-height:1;">Daily Balance</div>
+          <div style="font-size:10px;font-weight:600;color:#34d399;letter-spacing:0.08em;">&#x2022; HEALTH HUB</div>
         </div>
       </div>
 
-      <!-- Desktop Nav Tabs -->
-      <nav class="hidden md:flex items-center space-x-1 text-sm font-semibold text-slate-600">
-        <button onclick="switchTab('dashboard')" id="nav-d-dashboard" class="px-3.5 py-2 rounded-xl text-fin-700 bg-fin-50 font-bold transition">Dashboard</button>
-        <button onclick="switchTab('finance')" id="nav-d-finance" class="px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition">Finance</button>
-        <button onclick="switchTab('health')" id="nav-d-health" class="px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition">Medications</button>
-        <button onclick="switchTab('settings')" id="nav-d-settings" class="px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition">Settings</button>
+      <!-- Desktop nav -->
+      <nav style="display:none;" id="desk-nav" class="desk-nav-visible">
+        <style>.desk-nav-visible{display:flex!important;gap:4px;}@media(max-width:767px){.desk-nav-visible{display:none!important;}}</style>
+        <button onclick="switchTab('dashboard')" id="nav-d-dashboard" class="dnav-btn dnav-active">Overview</button>
+        <button onclick="switchTab('finance')"   id="nav-d-finance"   class="dnav-btn">Finance</button>
+        <button onclick="switchTab('health')"    id="nav-d-health"    class="dnav-btn">Medicines</button>
+        <button onclick="switchTab('settings')"  id="nav-d-settings"  class="dnav-btn">Settings</button>
       </nav>
+      <style>
+        .dnav-btn { background:transparent; border:none; color:rgba(148,163,184,0.8); font-size:13px; font-weight:600; padding:7px 14px; border-radius:10px; cursor:pointer; transition:all 0.2s; font-family:inherit; }
+        .dnav-btn:hover { background:rgba(255,255,255,0.08); color:#f1f5f9; }
+        .dnav-active { background:rgba(16,185,129,0.15)!important; color:#34d399!important; border:1px solid rgba(16,185,129,0.25)!important; }
+      </style>
 
-      <!-- Right Header Controls: Currency Selector & Install Button -->
-      <div class="flex items-center space-x-2">
-        <!-- PROMINENT CURRENCY TOGGLE BUTTON -->
-        <button onclick="openCurrencyModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 text-xs font-bold transition shadow-2xs active:scale-95" title="Change Currency">
-          <span class="text-sm" id="btn-currency-flag">🇮🇳</span>
-          <span id="btn-currency-code">INR (₹)</span>
-          <svg class="w-3.5 h-3.5 text-slate-400 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
+      <!-- Right: currency + install -->
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button onclick="openCurrencyModal()" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:7px 12px;color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit;" title="Change Currency" onmouseenter="this.style.background='rgba(16,185,129,0.15)'" onmouseleave="this.style.background='rgba(255,255,255,0.08)'">
+          <span id="btn-currency-flag" style="font-size:16px;">&#x1F1EE;&#x1F1F3;</span>
+          <span id="btn-currency-code">INR (&#x20B9;)</span>
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </button>
-
-        <!-- Install App Button -->
-        <button id="install-btn" onclick="triggerInstall()" class="hidden px-3 py-1.5 rounded-xl bg-fin-600 hover:bg-fin-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 active:scale-95">
-          <span>📱 Install</span>
+        <button id="install-btn" onclick="triggerInstall()" style="display:none;align-items:center;gap:6px;background:linear-gradient(135deg,#10b981,#059669);border:none;border-radius:12px;padding:7px 12px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">
+          &#x1F4F1; Install
         </button>
       </div>
 
     </div>
   </header>
 
-  <!-- MAIN APP CONTAINER -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-safe">
+  <!-- MAIN -->
+  <main style="flex:1;max-width:960px;width:100%;margin:0 auto;padding:20px 16px;" class="pb-safe">
 
-    <!-- ========================================== -->
-    <!-- 1. DASHBOARD VIEW                          -->
-    <!-- ========================================== -->
-    <div id="view-dashboard" class="space-y-6">
+    <!-- ==================== DASHBOARD ==================== -->
+    <div id="view-dashboard" class="tab-view" style="display:block;">
 
-      <!-- DUAL VIBE HERO BANNER (FINANCE + MEDICAL) -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-fin-900 to-med-900 text-white p-6 shadow-md border border-slate-800">
-        <!-- Background subtle glow -->
-        <div class="absolute -right-8 -top-8 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -left-8 -bottom-8 w-48 h-48 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <!-- Hero Banner -->
+      <div class="glass shimmer-card glow-soft" style="padding:28px 24px;margin-bottom:20px;background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(20,184,166,0.08),rgba(99,102,241,0.08));border:1px solid rgba(16,185,129,0.2);">
+        <!-- Floating accent orbs inside hero -->
+        <div style="position:absolute;top:-20px;right:-20px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.25),transparent);pointer-events:none;"></div>
+        <div style="position:absolute;bottom:-10px;left:40px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,0.2),transparent);pointer-events:none;"></div>
 
-        <div class="relative z-10 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+        <div style="position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;">
           <div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-semibold tracking-wide backdrop-blur-xs mb-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Private &bull; On-Device Vault
+            <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);border-radius:999px;padding:4px 12px;margin-bottom:12px;">
+              <span class="pulse-dot" style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+              <span style="font-size:10px;font-weight:700;color:#34d399;letter-spacing:0.08em;">PRIVATE &bull; ON-DEVICE VAULT</span>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Your Daily Equilibrium</h2>
-            <p class="text-slate-300 text-xs sm:text-sm mt-1 max-w-md">
-              Synchronize your financial budgets with your daily prescription routine in one private space.
-            </p>
+            <h2 style="font-size:clamp(22px,5vw,32px);font-weight:900;color:#f1f5f9;line-height:1.1;margin-bottom:6px;">Your Daily Equilibrium</h2>
+            <p style="font-size:13px;color:rgba(148,163,184,0.85);max-width:380px;line-height:1.5;">Track expenses &amp; medications in one private space. Zero cloud. Zero sign-up.</p>
           </div>
-
-          <!-- Quick Quick Action Buttons -->
-          <div class="flex items-center gap-2 self-start sm:self-center">
-            <button onclick="switchTab('finance')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-sm active:scale-95">
-              + Expense
-            </button>
-            <button onclick="switchTab('health')" class="px-3.5 py-2 rounded-xl bg-teal-500/30 hover:bg-teal-500/40 border border-teal-400/40 text-teal-200 font-bold text-xs transition active:scale-95">
-              + Prescription
-            </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button onclick="switchTab('finance')" style="background:linear-gradient(135deg,#10b981,#059669);border:none;border-radius:12px;padding:10px 18px;color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(16,185,129,0.4);transition:all 0.2s;" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform='translateY(0)'">+ Expense</button>
+            <button onclick="switchTab('health')"  style="background:rgba(20,184,166,0.2);border:1px solid rgba(20,184,166,0.35);border-radius:12px;padding:10px 18px;color:#2dd4bf;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;transition:all 0.2s;" onmouseenter="this.style.background='rgba(20,184,166,0.3)'" onmouseleave="this.style.background='rgba(20,184,166,0.2)'">+ Medicine</button>
           </div>
         </div>
       </div>
 
-      <!-- KPI METRIC CARDS (CLEAN & AIRY) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- Money Card -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition relative overflow-hidden group">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-fin-700 uppercase tracking-wider bg-fin-50 px-2 py-0.5 rounded-md">Total Outflow</span>
-            <div class="w-8 h-8 rounded-lg bg-fin-50 text-fin-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+      <!-- KPI Cards -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px;">
+
+        <!-- Total Outflow -->
+        <div class="glass shimmer-card" style="padding:22px 20px;border:1px solid rgba(16,185,129,0.2);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span style="font-size:10px;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:0.1em;background:rgba(16,185,129,0.12);padding:4px 8px;border-radius:6px;">Total Outflow</span>
+            <div style="width:32px;height:32px;border-radius:10px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;">
+              <svg width="16" height="16" fill="none" stroke="#34d399" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             </div>
           </div>
-          <p class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight" id="dash-total-spent">₹0.00</p>
-          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="text-slate-400" id="dash-exp-count">0 recorded</span>
-            <button onclick="switchTab('finance')" class="text-fin-700 font-bold hover:underline">Details &rarr;</button>
+          <p class="hero-num grad-text-green count-anim" id="dash-total-spent">&#x20B9;0</p>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;color:rgba(148,163,184,0.7);" id="dash-exp-count">0 entries</span>
+            <button onclick="switchTab('finance')" style="font-size:11px;font-weight:700;color:#34d399;background:none;border:none;cursor:pointer;font-family:inherit;">Details &#x2192;</button>
           </div>
         </div>
 
-        <!-- Medical Roster Card -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition relative overflow-hidden group">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-med-700 uppercase tracking-wider bg-med-50 px-2 py-0.5 rounded-md">Prescriptions</span>
-            <div class="w-8 h-8 rounded-lg bg-med-50 text-med-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+        <!-- Prescriptions -->
+        <div class="glass shimmer-card" style="padding:22px 20px;border:1px solid rgba(20,184,166,0.2);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span style="font-size:10px;font-weight:800;color:#2dd4bf;text-transform:uppercase;letter-spacing:0.1em;background:rgba(20,184,166,0.12);padding:4px 8px;border-radius:6px;">Prescriptions</span>
+            <div style="width:32px;height:32px;border-radius:10px;background:rgba(20,184,166,0.15);display:flex;align-items:center;justify-content:center;">
+              <svg width="16" height="16" fill="none" stroke="#2dd4bf" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
             </div>
           </div>
-          <p class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight" id="dash-meds-count">0</p>
-          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="text-slate-400" id="dash-dose-count">0 scheduled today</span>
-            <button onclick="switchTab('health')" class="text-med-700 font-bold hover:underline">Roster &rarr;</button>
+          <p class="hero-num grad-text-teal count-anim" id="dash-meds-count">0</p>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;color:rgba(148,163,184,0.7);" id="dash-dose-count">0 doses today</span>
+            <button onclick="switchTab('health')" style="font-size:11px;font-weight:700;color:#2dd4bf;background:none;border:none;cursor:pointer;font-family:inherit;">Roster &#x2192;</button>
           </div>
         </div>
 
-        <!-- Adherence Score Card -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition relative overflow-hidden group">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md">Dose Adherence</span>
-            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <!-- Adherence -->
+        <div class="glass shimmer-card" style="padding:22px 20px;border:1px solid rgba(99,102,241,0.2);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span style="font-size:10px;font-weight:800;color:#a5b4fc;text-transform:uppercase;letter-spacing:0.1em;background:rgba(99,102,241,0.12);padding:4px 8px;border-radius:6px;">Dose Adherence</span>
+            <div style="width:32px;height:32px;border-radius:10px;background:rgba(99,102,241,0.15);display:flex;align-items:center;justify-content:center;">
+              <svg width="16" height="16" fill="none" stroke="#a5b4fc" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
           </div>
-          <p class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight" id="dash-adherence">100%</p>
-          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="text-slate-400" id="dash-adherence-detail">All caught up</span>
-            <button onclick="switchTab('health')" class="text-blue-700 font-bold hover:underline">Checklist &rarr;</button>
+          <p style="font-size:clamp(22px,5vw,32px);font-weight:900;line-height:1;background:linear-gradient(135deg,#c4b5fd,#818cf8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;" class="count-anim" id="dash-adherence">100%</p>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;color:rgba(148,163,184,0.7);" id="dash-adherence-detail">All caught up</span>
+            <button onclick="switchTab('health')" style="font-size:11px;font-weight:700;color:#a5b4fc;background:none;border:none;cursor:pointer;font-family:inherit;">Checklist &#x2192;</button>
           </div>
         </div>
+
       </div>
 
-      <!-- RECENT DUAL FEEDS -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Recent Expenses Feed -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-fin-500"></span>
-                <h3 class="font-bold text-slate-800 text-sm">Recent Expenses</h3>
-              </div>
-              <button onclick="switchTab('finance')" class="text-xs font-bold text-fin-700 hover:underline">View All &rarr;</button>
+      <!-- Recent feeds -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+
+        <!-- Recent expenses -->
+        <div class="glass" style="padding:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.07);">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;box-shadow:0 0 8px rgba(52,211,153,0.6);"></span>
+              <span style="font-size:13px;font-weight:700;color:#f1f5f9;">Recent Expenses</span>
             </div>
-            <div id="dash-recent-expenses" class="divide-y divide-slate-100 text-xs text-slate-400">
-              No expenses recorded yet.
-            </div>
+            <button onclick="switchTab('finance')" style="font-size:11px;font-weight:700;color:#34d399;background:none;border:none;cursor:pointer;font-family:inherit;">View All &#x2192;</button>
           </div>
-          <button onclick="switchTab('finance')" class="mt-4 w-full py-2 bg-fin-50 hover:bg-fin-100 text-fin-700 rounded-xl text-xs font-bold transition">
-            + Record Expense
-          </button>
+          <div id="dash-recent-expenses" style="font-size:12px;color:rgba(148,163,184,0.7);">No expenses recorded yet.</div>
+          <button onclick="switchTab('finance')" style="margin-top:14px;width:100%;padding:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:12px;color:#34d399;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;" onmouseenter="this.style.background='rgba(16,185,129,0.18)'" onmouseleave="this.style.background='rgba(16,185,129,0.1)'">+ Record Expense</button>
         </div>
 
-        <!-- Today's Routine Feed -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-med-500"></span>
-                <h3 class="font-bold text-slate-800 text-sm">Today&apos;s Medication Schedule</h3>
-              </div>
-              <button onclick="switchTab('health')" class="text-xs font-bold text-med-700 hover:underline">Checklist &rarr;</button>
+        <!-- Today's meds -->
+        <div class="glass" style="padding:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.07);">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#2dd4bf;display:inline-block;box-shadow:0 0 8px rgba(45,212,191,0.6);"></span>
+              <span style="font-size:13px;font-weight:700;color:#f1f5f9;">Today's Medication</span>
             </div>
-            <div id="dash-recent-meds" class="divide-y divide-slate-100 text-xs text-slate-400">
-              No medications scheduled today.
-            </div>
+            <button onclick="switchTab('health')" style="font-size:11px;font-weight:700;color:#2dd4bf;background:none;border:none;cursor:pointer;font-family:inherit;">Checklist &#x2192;</button>
           </div>
-          <button onclick="switchTab('health')" class="mt-4 w-full py-2 bg-med-50 hover:bg-med-100 text-med-700 rounded-xl text-xs font-bold transition">
-            + Manage Medicines
-          </button>
+          <div id="dash-recent-meds" style="font-size:12px;color:rgba(148,163,184,0.7);">No medications scheduled today.</div>
+          <button onclick="switchTab('health')" style="margin-top:14px;width:100%;padding:10px;background:rgba(20,184,166,0.1);border:1px solid rgba(20,184,166,0.2);border-radius:12px;color:#2dd4bf;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;" onmouseenter="this.style.background='rgba(20,184,166,0.18)'" onmouseleave="this.style.background='rgba(20,184,166,0.1)'">+ Add Medicine</button>
         </div>
+
       </div>
-
     </div>
 
-    <!-- ========================================== -->
-    <!-- 2. FINANCE VIEW                            -->
-    <!-- ========================================== -->
-    <div id="view-finance" class="hidden space-y-6">
+    <!-- ==================== FINANCE ==================== -->
+    <div id="view-finance" style="display:none;">
 
-      <!-- Header & Total Pill -->
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Finances &amp; Budgets</h2>
-          <p class="text-xs text-slate-500">Track receipts, enforce monthly category caps, and view outlays.</p>
+          <h2 style="font-size:clamp(18px,4vw,24px);font-weight:900;color:#f1f5f9;margin-bottom:4px;">Finances &amp; Budgets</h2>
+          <p style="font-size:12px;color:rgba(148,163,184,0.7);">Track receipts, enforce monthly caps, view outlays.</p>
         </div>
-        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs flex items-center gap-2.5">
-          <span class="text-[11px] font-bold text-slate-400 uppercase">Outflow</span>
-          <span class="text-lg font-black text-fin-700" id="fin-total-spent">₹0.00</span>
+        <div class="glass" style="padding:10px 18px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:10px;font-weight:800;color:rgba(148,163,184,0.6);text-transform:uppercase;letter-spacing:0.08em;">Total Out</span>
+          <span style="font-size:18px;font-weight:900;" class="grad-text-green" id="fin-total-spent">&#x20B9;0</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        
-        <!-- Input Forms (Left Column) -->
-        <div class="space-y-5">
-          <!-- Add Expense -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm flex items-center gap-2">
-              <span class="w-5 h-5 rounded-md bg-fin-50 text-fin-600 flex items-center justify-center font-black text-xs">+</span>
+      <div style="display:grid;grid-template-columns:1fr;gap:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+
+          <!-- Add Expense form -->
+          <div class="glass" style="padding:22px;">
+            <h3 style="font-size:13px;font-weight:800;color:#34d399;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="width:22px;height:22px;border-radius:7px;background:rgba(16,185,129,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;">+</span>
               Add Transaction
             </h3>
-            <form id="expense-form" class="space-y-3" onsubmit="handleSaveExpense(event)">
+            <form id="expense-form" onsubmit="handleSaveExpense(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Title / Store</label>
-                <input type="text" id="exp-title" required placeholder="e.g. Grocery Mart, Pharmacy" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
+                <label class="field-label">Title / Store</label>
+                <input type="text" id="exp-title" required placeholder="e.g. Grocery Mart, Pharmacy" class="dark-input">
               </div>
-
-              <div class="grid grid-cols-2 gap-2.5">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (<span class="cur-sym">₹</span>)</label>
-                  <input type="number" step="0.01" id="exp-amount" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
+                  <label class="field-label">Amount (<span class="cur-sym">&#x20B9;</span>)</label>
+                  <input type="number" step="0.01" id="exp-amount" required placeholder="0.00" class="dark-input">
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-                  <input type="date" id="exp-date" required class="w-full px-2.5 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
+                  <label class="field-label">Date</label>
+                  <input type="date" id="exp-date" required class="dark-input">
                 </div>
               </div>
-
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-                <select id="exp-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium bg-white focus:ring-2 focus:ring-fin-500 focus:outline-none">
+                <label class="field-label">Category</label>
+                <select id="exp-category" class="dark-select">
                   <option value="Groceries">Groceries &amp; Food</option>
                   <option value="Healthcare">Healthcare &amp; Pharmacy</option>
                   <option value="Housing">Housing &amp; Rent</option>
                   <option value="Transportation">Transportation &amp; Fuel</option>
                   <option value="Utilities">Utilities &amp; Bills</option>
-                  <option value="Dining & Leisure">Dining &amp; Leisure</option>
-                  <option value="Education">Education</option>
-                  <option value="Personal">Personal Care</option>
-                  <option value="Savings">Savings &amp; Investment</option>
-                  <option value="Miscellaneous">Miscellaneous</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Note (Optional)</label>
-                <input type="text" id="exp-notes" placeholder="Cash, Card, or Bill Ref" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
-              </div>
-
-              <button type="submit" class="w-full py-2.5 bg-fin-600 hover:bg-fin-700 text-white font-bold rounded-xl text-xs transition shadow-2xs active:scale-95">
-                Save Transaction
-              </button>
-            </form>
-          </div>
-
-          <!-- Monthly Budget Limit -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm">Monthly Category Limit</h3>
-            <form id="budget-form" class="space-y-3" onsubmit="handleSaveBudget(event)">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-                <select id="bud-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium bg-white">
-                  <option value="Groceries">Groceries &amp; Food</option>
-                  <option value="Healthcare">Healthcare &amp; Pharmacy</option>
-                  <option value="Housing">Housing &amp; Rent</option>
-                  <option value="Transportation">Transportation &amp; Fuel</option>
-                  <option value="Utilities">Utilities &amp; Bills</option>
-                  <option value="Dining & Leisure">Dining &amp; Leisure</option>
+                  <option value="Dining &amp; Leisure">Dining &amp; Leisure</option>
                   <option value="Education">Education</option>
                   <option value="Personal">Personal Care</option>
                   <option value="Savings">Savings &amp; Investment</option>
@@ -331,90 +483,104 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Budget (<span class="cur-sym">₹</span>)</label>
-                <input type="number" step="1" id="bud-limit" required placeholder="e.g. 5000" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium">
+                <label class="field-label">Note (Optional)</label>
+                <input type="text" id="exp-notes" placeholder="Cash, Card, or Bill Ref" class="dark-input">
               </div>
-              <button type="submit" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition">
-                Set Budget Limit
-              </button>
+              <button type="submit" class="btn-green">Save Transaction</button>
             </form>
           </div>
-        </div>
 
-        <!-- Budget Progress & Ledger (Right Column) -->
-        <div class="md:col-span-2 space-y-5">
-          <!-- Budget Bars -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm">Category Budget Limits</h3>
-            <div id="budget-list" class="space-y-3 text-xs text-slate-400">
-              No budgets configured. Set limits on the left to track progress.
+          <!-- Budget limit form -->
+          <div class="glass" style="padding:22px;">
+            <h3 style="font-size:13px;font-weight:800;color:#f1f5f9;margin-bottom:16px;">Monthly Category Limit</h3>
+            <form id="budget-form" onsubmit="handleSaveBudget(event)" style="display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <label class="field-label">Category</label>
+                <select id="bud-category" class="dark-select">
+                  <option value="Groceries">Groceries &amp; Food</option>
+                  <option value="Healthcare">Healthcare &amp; Pharmacy</option>
+                  <option value="Housing">Housing &amp; Rent</option>
+                  <option value="Transportation">Transportation &amp; Fuel</option>
+                  <option value="Utilities">Utilities &amp; Bills</option>
+                  <option value="Dining &amp; Leisure">Dining &amp; Leisure</option>
+                  <option value="Education">Education</option>
+                  <option value="Personal">Personal Care</option>
+                  <option value="Savings">Savings &amp; Investment</option>
+                  <option value="Miscellaneous">Miscellaneous</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Monthly Budget (<span class="cur-sym">&#x20B9;</span>)</label>
+                <input type="number" step="1" id="bud-limit" required placeholder="e.g. 5000" class="dark-input">
+              </div>
+              <button type="submit" class="btn-ghost">Set Budget Limit</button>
+            </form>
+
+            <!-- Budget bars -->
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.07);">
+              <h4 style="font-size:12px;font-weight:700;color:rgba(148,163,184,0.8);margin-bottom:12px;">Budget Progress</h4>
+              <div id="budget-list" style="display:flex;flex-direction:column;gap:10px;font-size:12px;color:rgba(148,163,184,0.6);">No budgets set yet.</div>
             </div>
           </div>
-
-          <!-- Transaction Ledger -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm">Transaction Ledger</h3>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead>
-                  <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider">
-                    <th class="pb-2.5">Date</th>
-                    <th class="pb-2.5">Item</th>
-                    <th class="pb-2.5">Category</th>
-                    <th class="pb-2.5 text-right">Amount</th>
-                    <th class="pb-2.5 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="expense-table-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
         </div>
 
+        <!-- Transaction ledger -->
+        <div class="glass" style="padding:22px;">
+          <h3 style="font-size:13px;font-weight:800;color:#f1f5f9;margin-bottom:16px;">Transaction Ledger</h3>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+                  <th style="padding:0 0 10px;text-align:left;font-size:10px;font-weight:800;color:rgba(100,116,139,0.8);text-transform:uppercase;letter-spacing:0.08em;">Date</th>
+                  <th style="padding:0 0 10px;text-align:left;font-size:10px;font-weight:800;color:rgba(100,116,139,0.8);text-transform:uppercase;letter-spacing:0.08em;">Item</th>
+                  <th style="padding:0 0 10px;text-align:left;font-size:10px;font-weight:800;color:rgba(100,116,139,0.8);text-transform:uppercase;letter-spacing:0.08em;">Category</th>
+                  <th style="padding:0 0 10px;text-align:right;font-size:10px;font-weight:800;color:rgba(100,116,139,0.8);text-transform:uppercase;letter-spacing:0.08em;">Amount</th>
+                  <th style="padding:0 0 10px;text-align:center;font-size:10px;font-weight:800;color:rgba(100,116,139,0.8);text-transform:uppercase;letter-spacing:0.08em;">Del</th>
+                </tr>
+              </thead>
+              <tbody id="expense-table-body"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-
     </div>
 
-    <!-- ========================================== -->
-    <!-- 3. HEALTH VIEW                             -->
-    <!-- ========================================== -->
-    <div id="view-health" class="hidden space-y-6">
+    <!-- ==================== HEALTH ==================== -->
+    <div id="view-health" style="display:none;">
 
-      <!-- Header & Score Pill -->
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Prescriptions &amp; Health</h2>
-          <p class="text-xs text-slate-500">Track medication intake, schedules, and daily adherence safely on-device.</p>
+          <h2 style="font-size:clamp(18px,4vw,24px);font-weight:900;color:#f1f5f9;margin-bottom:4px;">Prescriptions &amp; Health</h2>
+          <p style="font-size:12px;color:rgba(148,163,184,0.7);">Track medication intake and daily adherence, safely on-device.</p>
         </div>
-        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs flex items-center gap-2.5">
-          <span class="text-[11px] font-bold text-slate-400 uppercase">Today Adherence</span>
-          <span class="text-lg font-black text-med-700" id="health-adherence">100%</span>
+        <div class="glass" style="padding:10px 18px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:10px;font-weight:800;color:rgba(148,163,184,0.6);text-transform:uppercase;letter-spacing:0.08em;">Adherence</span>
+          <span style="font-size:18px;font-weight:900;color:#2dd4bf;" id="health-adherence">100%</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        
-        <!-- Add Prescription (Left Column) -->
-        <div class="space-y-5">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm flex items-center gap-2">
-              <span class="w-5 h-5 rounded-md bg-med-50 text-med-600 flex items-center justify-center font-black text-xs">+</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+
+        <!-- Add medicine form -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="glass" style="padding:22px;">
+            <h3 style="font-size:13px;font-weight:800;color:#2dd4bf;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+              <span style="width:22px;height:22px;border-radius:7px;background:rgba(20,184,166,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;">+</span>
               Schedule Medicine
             </h3>
-            <form id="med-form" class="space-y-3" onsubmit="handleSaveMedication(event)">
+            <form id="med-form" onsubmit="handleSaveMedication(event)" style="display:flex;flex-direction:column;gap:12px;">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Medication Name</label>
-                <input type="text" id="med-name" required placeholder="e.g. Paracetamol, Vitamin D3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
+                <label class="field-label">Medicine Name</label>
+                <input type="text" id="med-name" required placeholder="e.g. Paracetamol, Vitamin D3" class="dark-input">
               </div>
-
-              <div class="grid grid-cols-2 gap-2.5">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Dosage</label>
-                  <input type="text" id="med-dosage" required placeholder="500mg, 1 cap" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
+                  <label class="field-label">Dosage</label>
+                  <input type="text" id="med-dosage" required placeholder="500mg" class="dark-input">
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Frequency</label>
-                  <select id="med-freq" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl text-xs font-medium bg-white">
+                  <label class="field-label">Frequency</label>
+                  <select id="med-freq" class="dark-select">
                     <option value="Daily">Daily</option>
                     <option value="Twice daily">Twice daily</option>
                     <option value="Three times">Three times</option>
@@ -422,299 +588,257 @@
                   </select>
                 </div>
               </div>
-
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Times of Day (comma separated)</label>
-                <input type="text" id="med-times" value="08:00, 20:00" placeholder="08:00, 20:00" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
+                <label class="field-label">Times (comma separated)</label>
+                <input type="text" id="med-times" value="08:00, 20:00" placeholder="08:00, 20:00" class="dark-input">
               </div>
-
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Instructions (Optional)</label>
-                <input type="text" id="med-inst" placeholder="Take after meal with warm water" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
+                <label class="field-label">Instructions (Optional)</label>
+                <input type="text" id="med-inst" placeholder="Take after meal with warm water" class="dark-input">
               </div>
-
-              <button type="submit" class="w-full py-2.5 bg-med-600 hover:bg-med-700 text-white font-bold rounded-xl text-xs transition shadow-2xs active:scale-95">
-                Save Prescription
-              </button>
+              <button type="submit" class="btn-teal">Save Prescription</button>
             </form>
           </div>
 
-          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 text-[11px] text-amber-900 leading-relaxed">
-            <span class="font-bold block mb-0.5">&bull; Medical Notice</span>
-            This module stores your routine on-device for convenience and does not replace professional doctor advice. Always adhere to your pharmacist's prescription label.
+          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:14px;">
+            <p style="font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:4px;">&#x26A0; Medical Notice</p>
+            <p style="font-size:11px;color:rgba(251,191,36,0.75);line-height:1.5;">This module stores your routine on-device for convenience and does not replace professional doctor advice.</p>
           </div>
         </div>
 
-        <!-- Dose Checklist & Roster (Right Column) -->
-        <div class="md:col-span-2 space-y-5">
-          <!-- Today's Checklist -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm">Today&apos;s Checklist</h3>
-            <div id="dose-checklist" class="space-y-2.5 text-xs text-slate-400">
-              No doses scheduled for today.
-            </div>
+        <!-- Checklist + Roster -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="glass" style="padding:22px;">
+            <h3 style="font-size:13px;font-weight:800;color:#f1f5f9;margin-bottom:14px;">Today's Checklist</h3>
+            <div id="dose-checklist" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:rgba(148,163,184,0.7);">No doses scheduled for today.</div>
           </div>
-
-          <!-- Prescriptions Roster -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm">Prescription Roster</h3>
-            <div id="med-roster" class="divide-y divide-slate-100 text-xs text-slate-500">
-              No prescriptions registered yet.
-            </div>
+          <div class="glass" style="padding:22px;">
+            <h3 style="font-size:13px;font-weight:800;color:#f1f5f9;margin-bottom:14px;">Prescription Roster</h3>
+            <div id="med-roster" style="font-size:12px;color:rgba(148,163,184,0.7);">No prescriptions registered yet.</div>
           </div>
         </div>
 
       </div>
-
     </div>
 
-    <!-- ========================================== -->
-    <!-- 4. SETTINGS VIEW                           -->
-    <!-- ========================================== -->
-    <div id="view-settings" class="hidden max-w-2xl mx-auto space-y-5">
+    <!-- ==================== SETTINGS ==================== -->
+    <div id="view-settings" style="display:none;max-width:600px;margin:0 auto;">
 
-      <div>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">App Settings &amp; Vault</h2>
-        <p class="text-xs text-slate-500">Manage currencies, export your offline ledger, or back up data.</p>
+      <div style="margin-bottom:20px;">
+        <h2 style="font-size:clamp(18px,4vw,24px);font-weight:900;color:#f1f5f9;margin-bottom:4px;">App Settings &amp; Vault</h2>
+        <p style="font-size:12px;color:rgba(148,163,184,0.7);">Manage currencies, export your offline ledger, or back up data.</p>
       </div>
 
-      <!-- Currency Preferences Card (Prominent) -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-sm">💱</div>
+      <!-- Currency card (prominent) -->
+      <div class="glass shimmer-card" style="padding:20px;margin-bottom:14px;border:1px solid rgba(16,185,129,0.2);">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;font-size:20px;">&#x1F4B1;</div>
             <div>
-              <h4 class="font-bold text-slate-800 text-sm">Display Currency</h4>
-              <p class="text-[11px] text-slate-400">Changes the currency symbol across expenses and budgets</p>
+              <h4 style="font-size:14px;font-weight:800;color:#f1f5f9;margin-bottom:2px;">Display Currency</h4>
+              <p style="font-size:11px;color:rgba(148,163,184,0.6);">Changes the currency symbol across all expenses</p>
             </div>
           </div>
-          <button onclick="openCurrencyModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200">
-            Change Currency &rarr;
-          </button>
+          <button onclick="openCurrencyModal()" style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:9px 16px;color:#34d399;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;" onmouseenter="this.style.background='rgba(16,185,129,0.25)'" onmouseleave="this.style.background='rgba(16,185,129,0.15)'">Change &#x2192;</button>
         </div>
       </div>
 
-      <!-- Privacy Guarantee Card -->
-      <div class="bg-gradient-to-r from-fin-50 to-med-50 border border-emerald-200/80 rounded-2xl p-5 space-y-1.5">
-        <h4 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-          <span class="text-fin-600">✓</span> 100% Client-Side Encryption &amp; Storage
-        </h4>
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Zero cloud servers, zero analytics trackers, and zero mandatory account sign-ins. Your financial and health records remain completely local inside your device's browser store.
-        </p>
+      <!-- Privacy card -->
+      <div style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(20,184,166,0.06));border:1px solid rgba(16,185,129,0.15);border-radius:16px;padding:20px;margin-bottom:14px;">
+        <h4 style="font-size:13px;font-weight:800;color:#34d399;margin-bottom:6px;">&#x2713; 100% Client-Side &mdash; Zero Servers</h4>
+        <p style="font-size:12px;color:rgba(148,163,184,0.75);line-height:1.6;">No cloud, no analytics, no account required. Your financial and health records stay completely inside your device's browser storage.</p>
       </div>
 
-      <!-- Export Options -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
-          <h5 class="font-bold text-slate-800 text-xs">Spreadsheet Export (CSV)</h5>
-          <p class="text-[11px] text-slate-400">Download formatted transaction ledger for Excel or Google Sheets.</p>
-          <button onclick="exportCSV()" class="w-full py-2 bg-fin-600 hover:bg-fin-700 text-white font-bold rounded-xl text-xs transition">
-            Download CSV
-          </button>
+      <!-- Export -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div class="glass" style="padding:18px;">
+          <h5 style="font-size:12px;font-weight:800;color:#f1f5f9;margin-bottom:4px;">&#x1F4CA; Spreadsheet (CSV)</h5>
+          <p style="font-size:11px;color:rgba(148,163,184,0.6);margin-bottom:12px;">Download for Excel / Google Sheets.</p>
+          <button onclick="exportCSV()" class="btn-green" style="padding:9px 12px;font-size:12px;">Download CSV</button>
         </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
-          <h5 class="font-bold text-slate-800 text-xs">Full Snapshot (JSON)</h5>
-          <p class="text-[11px] text-slate-400">Export complete offline archive of expenses, budgets, and dose logs.</p>
-          <button onclick="exportJSON()" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition">
-            Download Backup
-          </button>
+        <div class="glass" style="padding:18px;">
+          <h5 style="font-size:12px;font-weight:800;color:#f1f5f9;margin-bottom:4px;">&#x1F4BE; Full Backup (JSON)</h5>
+          <p style="font-size:11px;color:rgba(148,163,184,0.6);margin-bottom:12px;">Export complete archive of all data.</p>
+          <button onclick="exportJSON()" class="btn-ghost" style="padding:9px 12px;font-size:12px;">Download Backup</button>
         </div>
       </div>
 
-      <!-- Restore & Hard Reset -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-        <div>
-          <h5 class="font-bold text-slate-800 text-xs">Restore Data from Backup</h5>
-          <input type="file" id="import-input" accept=".json" onchange="importJSON(event)" class="mt-2 text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-        </div>
-
-        <div class="border-t border-slate-100 pt-3 flex justify-between items-center">
+      <!-- Restore & wipe -->
+      <div class="glass" style="padding:20px;">
+        <h5 style="font-size:12px;font-weight:800;color:#f1f5f9;margin-bottom:8px;">Restore Data from Backup</h5>
+        <input type="file" id="import-input" accept=".json" onchange="importJSON(event)" style="font-size:12px;color:rgba(148,163,184,0.8);margin-bottom:16px;cursor:pointer;">
+        <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:14px;display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <h6 class="font-bold text-rose-600 text-xs">Wipe Stored Data</h6>
-            <p class="text-[10px] text-slate-400">Permanently clears your local vault.</p>
+            <h6 style="font-size:12px;font-weight:800;color:#f87171;margin-bottom:2px;">Wipe Stored Data</h6>
+            <p style="font-size:10px;color:rgba(148,163,184,0.5);">Permanently clears your local vault.</p>
           </div>
-          <button onclick="clearAllData()" class="px-3 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold rounded-xl text-xs">
-            Clear All
-          </button>
+          <button onclick="clearAllData()" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);border-radius:12px;padding:8px 16px;color:#f87171;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Clear All</button>
         </div>
       </div>
 
     </div>
-
   </main>
 
-  <!-- ========================================== -->
-  <!-- MOBILE BOTTOM NAVIGATION (APP BAR)         -->
-  <!-- ========================================== -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex justify-around items-center shadow-lg">
-    <button onclick="switchTab('dashboard')" id="nav-m-dashboard" class="flex flex-col items-center py-1 px-3 rounded-xl text-fin-700 font-bold text-[10px] transition">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
-      <span>Overview</span>
+  <!-- BOTTOM NAV (mobile) -->
+  <nav class="bottom-nav" style="position:fixed;bottom:0;left:0;right:0;z-index:40;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;align-items:center;" id="mobile-bottom-nav">
+    <style>
+      @media(min-width:768px){#mobile-bottom-nav{display:none!important;}}
+      .mnav-btn { display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 12px;border-radius:14px;border:none;background:transparent;color:rgba(100,116,139,0.7);font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s; }
+      .mnav-btn svg { transition: all 0.2s; }
+      .mnav-active { color:#34d399!important;background:rgba(16,185,129,0.12)!important; }
+      .mnav-active svg { filter: drop-shadow(0 0 6px rgba(52,211,153,0.5)); }
+    </style>
+    <button onclick="switchTab('dashboard')" id="nav-m-dashboard" class="mnav-btn mnav-active">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Overview
     </button>
-    <button onclick="switchTab('finance')" id="nav-m-finance" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-      <span>Finance</span>
+    <button onclick="switchTab('finance')" id="nav-m-finance" class="mnav-btn">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Finance
     </button>
-    <button onclick="switchTab('health')" id="nav-m-health" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-      <span>Medicine</span>
+    <button onclick="switchTab('health')" id="nav-m-health" class="mnav-btn">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Medicine
     </button>
-    <button onclick="switchTab('settings')" id="nav-m-settings" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-      <span>Settings</span>
+    <button onclick="switchTab('settings')" id="nav-m-settings" class="mnav-btn">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Settings
     </button>
   </nav>
 
-  <!-- ========================================== -->
-  <!-- POPUP MODAL: CURRENCY SELECTOR (BEAUTIFUL) -->
-  <!-- ========================================== -->
-  <div id="currency-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-      <div class="flex items-center justify-between">
+  <!-- CURRENCY MODAL -->
+  <div id="currency-modal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:linear-gradient(135deg,rgba(15,23,42,0.98),rgba(10,15,30,0.98));border:1px solid rgba(255,255,255,0.12);border-radius:24px;max-width:380px;width:100%;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,0.6);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
         <div>
-          <h3 class="font-extrabold text-slate-900 text-base">Select Your Currency</h3>
-          <p class="text-xs text-slate-400">Updates all amounts across the entire app.</p>
+          <h3 style="font-size:16px;font-weight:900;color:#f1f5f9;margin-bottom:2px;">Select Currency</h3>
+          <p style="font-size:11px;color:rgba(148,163,184,0.6);">Updates all amounts across the app</p>
         </div>
-        <button onclick="closeCurrencyModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold">
-          &times;
-        </button>
+        <button onclick="closeCurrencyModal()" style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.08);border:none;color:rgba(148,163,184,0.8);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;">&times;</button>
       </div>
-
-      <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
-        <button onclick="pickCurrency('INR')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
-          <div class="flex items-center gap-3">
-            <span class="text-xl">🇮🇳</span>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding-right:4px;">
+        <button onclick="pickCurrency('INR')" class="cur-opt-btn" style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;" onmouseenter="this.style.background='rgba(16,185,129,0.1)';this.style.borderColor='rgba(16,185,129,0.4)'" onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">&#x1F1EE;&#x1F1F3;</span>
             <div>
-              <p class="font-bold text-slate-800 text-xs">Indian Rupee</p>
-              <p class="text-[10px] text-slate-400">INR &bull; Indian Numbering (₹1,50,000)</p>
+              <p style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:1px;">Indian Rupee</p>
+              <p style="font-size:10px;color:rgba(148,163,184,0.6);">INR &bull; &#x20B9;1,50,000 format</p>
             </div>
           </div>
-          <span class="font-black text-sm text-fin-700 bg-fin-50 px-2.5 py-1 rounded-xl">₹</span>
+          <span style="font-size:16px;font-weight:900;color:#34d399;background:rgba(16,185,129,0.15);padding:4px 10px;border-radius:8px;">&#x20B9;</span>
         </button>
-
-        <button onclick="pickCurrency('USD')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
-          <div class="flex items-center gap-3">
-            <span class="text-xl">🇺🇸</span>
+        <button onclick="pickCurrency('USD')" class="cur-opt-btn" style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;" onmouseenter="this.style.background='rgba(16,185,129,0.1)';this.style.borderColor='rgba(16,185,129,0.4)'" onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">&#x1F1FA;&#x1F1F8;</span>
             <div>
-              <p class="font-bold text-slate-800 text-xs">US Dollar</p>
-              <p class="text-[10px] text-slate-400">USD &bull; Standard ($150,000)</p>
+              <p style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:1px;">US Dollar</p>
+              <p style="font-size:10px;color:rgba(148,163,184,0.6);">USD &bull; $150,000 format</p>
             </div>
           </div>
-          <span class="font-black text-sm text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">$</span>
+          <span style="font-size:16px;font-weight:900;color:#94a3b8;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:8px;">$</span>
         </button>
-
-        <button onclick="pickCurrency('EUR')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
-          <div class="flex items-center gap-3">
-            <span class="text-xl">🇪🇺</span>
+        <button onclick="pickCurrency('EUR')" class="cur-opt-btn" style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;" onmouseenter="this.style.background='rgba(16,185,129,0.1)';this.style.borderColor='rgba(16,185,129,0.4)'" onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">&#x1F1EA;&#x1F1FA;</span>
             <div>
-              <p class="font-bold text-slate-800 text-xs">Euro</p>
-              <p class="text-[10px] text-slate-400">EUR &bull; European Union</p>
+              <p style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:1px;">Euro</p>
+              <p style="font-size:10px;color:rgba(148,163,184,0.6);">EUR &bull; European Union</p>
             </div>
           </div>
-          <span class="font-black text-sm text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">€</span>
+          <span style="font-size:16px;font-weight:900;color:#94a3b8;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:8px;">&euro;</span>
         </button>
-
-        <button onclick="pickCurrency('GBP')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
-          <div class="flex items-center gap-3">
-            <span class="text-xl">🇬🇧</span>
+        <button onclick="pickCurrency('GBP')" class="cur-opt-btn" style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;" onmouseenter="this.style.background='rgba(16,185,129,0.1)';this.style.borderColor='rgba(16,185,129,0.4)'" onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">&#x1F1EC;&#x1F1E7;</span>
             <div>
-              <p class="font-bold text-slate-800 text-xs">British Pound</p>
-              <p class="text-[10px] text-slate-400">GBP &bull; United Kingdom</p>
+              <p style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:1px;">British Pound</p>
+              <p style="font-size:10px;color:rgba(148,163,184,0.6);">GBP &bull; United Kingdom</p>
             </div>
           </div>
-          <span class="font-black text-sm text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">£</span>
+          <span style="font-size:16px;font-weight:900;color:#94a3b8;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:8px;">&pound;</span>
         </button>
-
-        <button onclick="pickCurrency('AED')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
-          <div class="flex items-center gap-3">
-            <span class="text-xl">🇦🇪</span>
+        <button onclick="pickCurrency('AED')" class="cur-opt-btn" style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;" onmouseenter="this.style.background='rgba(16,185,129,0.1)';this.style.borderColor='rgba(16,185,129,0.4)'" onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">&#x1F1E6;&#x1F1EA;</span>
             <div>
-              <p class="font-bold text-slate-800 text-xs">UAE Dirham</p>
-              <p class="text-[10px] text-slate-400">AED &bull; United Arab Emirates</p>
+              <p style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:1px;">UAE Dirham</p>
+              <p style="font-size:10px;color:rgba(148,163,184,0.6);">AED &bull; United Arab Emirates</p>
             </div>
           </div>
-          <span class="font-black text-xs text-slate-700 bg-slate-100 px-2 py-1 rounded-xl">AED</span>
+          <span style="font-size:12px;font-weight:900;color:#94a3b8;background:rgba(255,255,255,0.08);padding:4px 8px;border-radius:8px;">AED</span>
         </button>
-
-        <button onclick="pickCurrency('CAD')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
-          <div class="flex items-center gap-3">
-            <span class="text-xl">🇨🇦</span>
+        <button onclick="pickCurrency('CAD')" class="cur-opt-btn" style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;" onmouseenter="this.style.background='rgba(16,185,129,0.1)';this.style.borderColor='rgba(16,185,129,0.4)'" onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">&#x1F1E8;&#x1F1E6;</span>
             <div>
-              <p class="font-bold text-slate-800 text-xs">Canadian Dollar</p>
-              <p class="text-[10px] text-slate-400">CAD</p>
+              <p style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:1px;">Canadian Dollar</p>
+              <p style="font-size:10px;color:rgba(148,163,184,0.6);">CAD</p>
             </div>
           </div>
-          <span class="font-black text-xs text-slate-700 bg-slate-100 px-2 py-1 rounded-xl">C$</span>
+          <span style="font-size:12px;font-weight:900;color:#94a3b8;background:rgba(255,255,255,0.08);padding:4px 8px;border-radius:8px;">C$</span>
+        </button>
+        <button onclick="pickCurrency('AUD')" class="cur-opt-btn" style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);cursor:pointer;text-align:left;transition:all 0.2s;font-family:inherit;" onmouseenter="this.style.background='rgba(16,185,129,0.1)';this.style.borderColor='rgba(16,185,129,0.4)'" onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:24px;">&#x1F1E6;&#x1F1FA;</span>
+            <div>
+              <p style="font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:1px;">Australian Dollar</p>
+              <p style="font-size:10px;color:rgba(148,163,184,0.6);">AUD &bull; Australia</p>
+            </div>
+          </div>
+          <span style="font-size:12px;font-weight:900;color:#94a3b8;background:rgba(255,255,255,0.08);padding:4px 8px;border-radius:8px;">A$</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- JAVASCRIPT LOGIC -->
+  </div><!-- end page wrapper -->
+
   <script>
-    // LocalStorage Keys
+    // ── Storage keys ──
     const EXP_KEY = 'fhp_expenses_v1';
     const BUD_KEY = 'fhp_budgets_v1';
     const MED_KEY = 'fhp_medications_v1';
     const LOG_KEY = 'fhp_dose_logs_v1';
     const CURRENCY_KEY = 'fhp_currency_v1';
 
-    // Currencies Map
     const CURRENCIES = {
-      'INR': { symbol: '₹', code: 'INR', name: 'Indian Rupee', flag: '🇮🇳' },
-      'USD': { symbol: '$', code: 'USD', name: 'US Dollar', flag: '🇺🇸' },
-      'EUR': { symbol: '€', code: 'EUR', name: 'Euro', flag: '🇪🇺' },
-      'GBP': { symbol: '£', code: 'GBP', name: 'British Pound', flag: '🇬🇧' },
-      'AED': { symbol: 'AED ', code: 'AED', name: 'UAE Dirham', flag: '🇦🇪' },
+      'INR': { symbol: '₹', code: 'INR', name: 'Indian Rupee',    flag: '🇮🇳' },
+      'USD': { symbol: '$', code: 'USD', name: 'US Dollar',        flag: '🇺🇸' },
+      'EUR': { symbol: '€', code: 'EUR', name: 'Euro',             flag: '🇪🇺' },
+      'GBP': { symbol: '£', code: 'GBP', name: 'British Pound',   flag: '🇬🇧' },
+      'AED': { symbol: 'AED ', code: 'AED', name: 'UAE Dirham',   flag: '🇦🇪' },
       'CAD': { symbol: 'C$', code: 'CAD', name: 'Canadian Dollar', flag: '🇨🇦' },
       'AUD': { symbol: 'A$', code: 'AUD', name: 'Australian Dollar', flag: '🇦🇺' }
     };
 
-    function getStorage(key) {
-      try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
-    }
-    function setStorage(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
-    }
+    function getStorage(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } }
+    function setStorage(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 
-    // Auto-detect or retrieve currency
     function detectCurrency() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlCur = (urlParams.get('currency') || urlParams.get('c') || '').toUpperCase();
-      if (urlCur && CURRENCIES[urlCur]) {
-        localStorage.setItem(CURRENCY_KEY, urlCur);
-        return urlCur;
-      }
-
       const saved = localStorage.getItem(CURRENCY_KEY);
       if (saved && CURRENCIES[saved]) return saved;
-
       try {
-        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
-        const lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-        if (tz.includes('calcutta') || tz.includes('kolkata') || tz.includes('india') || lang.includes('-in') || lang === 'hi' || lang === 'ta' || lang === 'te' || lang === 'kn') {
-          return 'INR';
-        }
-        if (tz.includes('london') || lang.includes('-gb')) return 'GBP';
-        if (tz.includes('europe') || lang.includes('fr') || lang.includes('de') || lang.includes('es') || lang.includes('it')) return 'EUR';
-        if (tz.includes('dubai') || tz.includes('asia/dubai')) return 'AED';
-      } catch (e) {}
-
-      return 'INR'; // Default to INR
+        const tz   = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+        const lang = (navigator.language || '').toLowerCase();
+        if (tz.includes('calcutta') || tz.includes('kolkata') || tz.includes('india') || lang.includes('-in') || lang === 'hi' || lang === 'ta' || lang === 'te' || lang === 'kn') return 'INR';
+        if (tz.includes('london')   || lang.includes('-gb'))  return 'GBP';
+        if (tz.includes('dubai'))   return 'AED';
+        if (lang.startsWith('fr') || lang.startsWith('de') || lang.startsWith('es') || lang.startsWith('it')) return 'EUR';
+      } catch(e) {}
+      return 'INR';
     }
 
     function getActiveCurrency() {
-      const code = localStorage.getItem(CURRENCY_KEY) || detectCurrency();
-      return CURRENCIES[code] || CURRENCIES['INR'];
+      return CURRENCIES[localStorage.getItem(CURRENCY_KEY) || detectCurrency()] || CURRENCIES['INR'];
     }
 
     function openCurrencyModal() {
-      document.getElementById('currency-modal').classList.remove('hidden');
+      const m = document.getElementById('currency-modal');
+      m.style.display = 'flex';
+      setTimeout(() => { m.style.opacity = '0'; m.style.transition = 'opacity 0.2s'; m.style.opacity = '1'; }, 10);
     }
     function closeCurrencyModal() {
-      document.getElementById('currency-modal').classList.add('hidden');
+      document.getElementById('currency-modal').style.display = 'none';
     }
     function pickCurrency(code) {
       if (CURRENCIES[code]) {
@@ -727,302 +851,263 @@
     function formatAmount(val) {
       const cur = getActiveCurrency();
       const num = Number(val) || 0;
-      if (cur.code === 'INR') {
-        return cur.symbol + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
+      if (cur.code === 'INR') return cur.symbol + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return cur.symbol + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // Tab Navigation
+    // ── Tab switching with animation ──
     function switchTab(tab) {
       ['dashboard', 'finance', 'health', 'settings'].forEach(t => {
         const view = document.getElementById('view-' + t);
         const btnD = document.getElementById('nav-d-' + t);
         const btnM = document.getElementById('nav-m-' + t);
-
         if (t === tab) {
-          view.classList.remove('hidden');
-          if (btnD) btnD.className = 'px-3.5 py-2 rounded-xl text-fin-700 bg-fin-50 font-bold transition';
-          if (btnM) btnM.className = 'flex flex-col items-center py-1 px-3 rounded-xl text-fin-700 font-bold text-[10px] transition';
+          view.style.display = 'block';
+          view.classList.remove('tab-view');
+          void view.offsetWidth; // reflow to restart animation
+          view.classList.add('tab-view');
+          if (btnD) { btnD.classList.remove('dnav-active'); btnD.classList.add('dnav-active'); }
+          if (btnM) { btnM.classList.remove('mnav-active'); btnM.classList.add('mnav-active'); }
         } else {
-          view.classList.add('hidden');
-          if (btnD) btnD.className = 'px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition text-slate-600';
-          if (btnM) btnM.className = 'flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition';
+          view.style.display = 'none';
+          if (btnD) btnD.classList.remove('dnav-active');
+          if (btnM) btnM.classList.remove('mnav-active');
         }
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderAll();
     }
 
-    // Expense Handlers
+    // ── Expense handlers ──
     function handleSaveExpense(e) {
       e.preventDefault();
-      const title = document.getElementById('exp-title').value.trim();
-      const amount = parseFloat(document.getElementById('exp-amount').value);
-      const date = document.getElementById('exp-date').value;
-      const category = document.getElementById('exp-category').value;
-      const notes = document.getElementById('exp-notes').value.trim();
-
       const expenses = getStorage(EXP_KEY);
       expenses.unshift({
         id: 'exp_' + Date.now().toString(36),
-        title, amount, date, category, notes, createdAt: Date.now()
+        title:    document.getElementById('exp-title').value.trim(),
+        amount:   parseFloat(document.getElementById('exp-amount').value),
+        date:     document.getElementById('exp-date').value,
+        category: document.getElementById('exp-category').value,
+        notes:    document.getElementById('exp-notes').value.trim(),
+        createdAt: Date.now()
       });
       setStorage(EXP_KEY, expenses);
       document.getElementById('expense-form').reset();
       document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
       renderAll();
     }
-
     function deleteExpense(id) {
-      const expenses = getStorage(EXP_KEY).filter(e => e.id !== id);
-      setStorage(EXP_KEY, expenses);
+      setStorage(EXP_KEY, getStorage(EXP_KEY).filter(e => e.id !== id));
       renderAll();
     }
-
     function handleSaveBudget(e) {
       e.preventDefault();
-      const category = document.getElementById('bud-category').value;
-      const monthlyLimit = parseFloat(document.getElementById('bud-limit').value);
+      const cat = document.getElementById('bud-category').value;
+      const lim = parseFloat(document.getElementById('bud-limit').value);
       const budgets = getStorage(BUD_KEY);
-      const idx = budgets.findIndex(b => b.category === category);
-      if (idx >= 0) budgets[idx].monthlyLimit = monthlyLimit;
-      else budgets.push({ category, monthlyLimit });
+      const idx = budgets.findIndex(b => b.category === cat);
+      if (idx >= 0) budgets[idx].monthlyLimit = lim;
+      else budgets.push({ category: cat, monthlyLimit: lim });
       setStorage(BUD_KEY, budgets);
       document.getElementById('bud-limit').value = '';
       renderAll();
     }
 
-    // Medication Handlers
+    // ── Medication handlers ──
     function handleSaveMedication(e) {
       e.preventDefault();
-      const name = document.getElementById('med-name').value.trim();
-      const dosage = document.getElementById('med-dosage').value.trim();
-      const frequency = document.getElementById('med-freq').value;
       const times = document.getElementById('med-times').value.split(',').map(s => s.trim()).filter(Boolean);
-      const instructions = document.getElementById('med-inst').value.trim();
-
       const meds = getStorage(MED_KEY);
       meds.unshift({
         id: 'med_' + Date.now().toString(36),
-        name, dosage, frequency,
+        name:         document.getElementById('med-name').value.trim(),
+        dosage:       document.getElementById('med-dosage').value.trim(),
+        frequency:    document.getElementById('med-freq').value,
         scheduleTimes: times.length ? times : ['08:00'],
-        instructions, active: true, createdAt: Date.now()
+        instructions: document.getElementById('med-inst').value.trim(),
+        active: true, createdAt: Date.now()
       });
       setStorage(MED_KEY, meds);
       document.getElementById('med-form').reset();
       document.getElementById('med-times').value = '08:00, 20:00';
       renderAll();
     }
-
     function toggleMedStatus(id) {
-      const meds = getStorage(MED_KEY).map(m => m.id === id ? { ...m, active: !m.active } : m);
-      setStorage(MED_KEY, meds);
+      setStorage(MED_KEY, getStorage(MED_KEY).map(m => m.id === id ? {...m, active: !m.active} : m));
       renderAll();
     }
-
     function deleteMed(id) {
-      const meds = getStorage(MED_KEY).filter(m => m.id !== id);
-      setStorage(MED_KEY, meds);
+      setStorage(MED_KEY, getStorage(MED_KEY).filter(m => m.id !== id));
       renderAll();
     }
-
     function logDose(medId, time, status) {
       const logs = getStorage(LOG_KEY);
       const fullTime = `${new Date().toISOString().split('T')[0]} ${time}`;
       const idx = logs.findIndex(l => l.medicationId === medId && l.scheduledTime === fullTime);
-      const entry = {
-        id: 'log_' + Date.now().toString(36),
-        medicationId: medId,
-        scheduledTime: fullTime,
-        status, actionTime: Date.now()
-      };
-      if (idx >= 0) logs[idx] = entry;
-      else logs.unshift(entry);
+      const entry = { id: 'log_'+Date.now().toString(36), medicationId: medId, scheduledTime: fullTime, status, actionTime: Date.now() };
+      if (idx >= 0) logs[idx] = entry; else logs.unshift(entry);
       setStorage(LOG_KEY, logs);
       renderAll();
     }
 
-    // Render Data to UI
+    // ── Main render ──
     function renderAll() {
       const expenses = getStorage(EXP_KEY);
-      const budgets = getStorage(BUD_KEY);
-      const meds = getStorage(MED_KEY);
-      const logs = getStorage(LOG_KEY);
-
+      const budgets  = getStorage(BUD_KEY);
+      const meds     = getStorage(MED_KEY);
+      const logs     = getStorage(LOG_KEY);
       const cur = getActiveCurrency();
-      document.getElementById('btn-currency-flag').innerText = cur.flag;
-      document.getElementById('btn-currency-code').innerText = `${cur.code} (${cur.symbol.trim()})`;
-      document.querySelectorAll('.cur-sym').forEach(el => el.innerText = cur.symbol.trim());
-
-      const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
       const todayStr = new Date().toISOString().split('T')[0];
 
-      // Stats
-      document.getElementById('dash-total-spent').innerText = formatAmount(totalSpent);
-      document.getElementById('fin-total-spent').innerText = formatAmount(totalSpent);
-      document.getElementById('dash-exp-count').innerText = expenses.length + ' entries recorded';
-      document.getElementById('dash-meds-count').innerText = meds.filter(m => m.active).length;
+      // Header currency button
+      document.getElementById('btn-currency-flag').textContent = cur.flag;
+      document.getElementById('btn-currency-code').textContent = `${cur.code} (${cur.symbol.trim()})`;
+      document.querySelectorAll('.cur-sym').forEach(el => el.textContent = cur.symbol.trim());
 
-      // Compile today dose slots
+      const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
+
+      // KPI
+      document.getElementById('dash-total-spent').textContent = formatAmount(totalSpent);
+      document.getElementById('fin-total-spent').textContent  = formatAmount(totalSpent);
+      document.getElementById('dash-exp-count').textContent   = expenses.length + ' entries recorded';
+      document.getElementById('dash-meds-count').textContent  = meds.filter(m => m.active).length;
+
+      // Today's dose slots
       const todaySlots = [];
       meds.filter(m => m.active).forEach(m => {
         m.scheduleTimes.forEach(t => {
-          const fullTime = `${todayStr} ${t}`;
-          const log = logs.find(l => l.medicationId === m.id && l.scheduledTime === fullTime);
+          const ft  = `${todayStr} ${t}`;
+          const log = logs.find(l => l.medicationId === m.id && l.scheduledTime === ft);
           todaySlots.push({ med: m, time: t, status: log ? log.status : 'pending' });
         });
       });
-      todaySlots.sort((a,b) => a.time.localeCompare(b.time));
+      todaySlots.sort((a, b) => a.time.localeCompare(b.time));
 
       const takenCount = todaySlots.filter(s => s.status === 'taken').length;
       const rate = todaySlots.length ? Math.round((takenCount / todaySlots.length) * 100) : 100;
-      document.getElementById('dash-adherence').innerText = rate + '%';
-      document.getElementById('health-adherence').innerText = rate + '%';
-      document.getElementById('dash-dose-count').innerText = todaySlots.length + ' doses scheduled';
-      document.getElementById('dash-adherence-detail').innerText = `${takenCount} of ${todaySlots.length} completed`;
+      document.getElementById('dash-adherence').textContent      = rate + '%';
+      document.getElementById('health-adherence').textContent    = rate + '%';
+      document.getElementById('dash-dose-count').textContent     = todaySlots.length + ' doses today';
+      document.getElementById('dash-adherence-detail').textContent = `${takenCount} of ${todaySlots.length} completed`;
 
-      // Recent expenses
-      const recentExp = document.getElementById('dash-recent-expenses');
-      if (!expenses.length) {
-        recentExp.innerHTML = '<p class="py-3 text-slate-400">No expenses recorded yet.</p>';
-      } else {
-        recentExp.innerHTML = expenses.slice(0, 4).map(e => `
-          <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <p class="font-bold text-slate-800 text-xs">${e.title}</p>
-              <p class="text-[10px] text-slate-400">${e.category} &bull; ${e.date}</p>
-            </div>
-            <span class="font-extrabold text-slate-900 text-xs">${formatAmount(e.amount)}</span>
-          </div>
-        `).join('');
-      }
+      // Recent expenses (dashboard)
+      const rExpEl = document.getElementById('dash-recent-expenses');
+      rExpEl.innerHTML = expenses.length
+        ? expenses.slice(0, 4).map(e => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+              <div>
+                <p style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:2px;">${e.title}</p>
+                <p style="font-size:10px;color:rgba(148,163,184,0.6);">${e.category} &bull; ${e.date}</p>
+              </div>
+              <span style="font-size:13px;font-weight:800;color:#34d399;">${formatAmount(e.amount)}</span>
+            </div>`).join('')
+        : '<p style="color:rgba(148,163,184,0.5);font-size:12px;padding:8px 0;">No expenses recorded yet.</p>';
 
-      // Recent meds
-      const recentMeds = document.getElementById('dash-recent-meds');
-      if (!todaySlots.length) {
-        recentMeds.innerHTML = '<p class="py-3 text-slate-400">No medications scheduled today.</p>';
-      } else {
-        recentMeds.innerHTML = todaySlots.slice(0, 4).map(s => `
-          <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <p class="font-bold text-slate-800 text-xs">${s.med.name} <span class="text-slate-400 font-normal">(${s.med.dosage})</span></p>
-              <p class="text-[10px] text-slate-400">At ${s.time}</p>
-            </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-md font-bold ${s.status === 'taken' ? 'bg-fin-100 text-fin-800' : s.status === 'skipped' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${s.status.toUpperCase()}</span>
-          </div>
-        `).join('');
-      }
+      // Recent meds (dashboard)
+      const rMedEl = document.getElementById('dash-recent-meds');
+      rMedEl.innerHTML = todaySlots.length
+        ? todaySlots.slice(0, 4).map(s => {
+            const badge = s.status === 'taken'   ? 'badge-taken'   :
+                          s.status === 'skipped' ? 'badge-skipped' : 'badge-pending';
+            return `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+              <div>
+                <p style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:2px;">${s.med.name} <span style="color:rgba(148,163,184,0.5);font-weight:400;">(${s.med.dosage})</span></p>
+                <p style="font-size:10px;color:rgba(148,163,184,0.6);">At ${s.time}</p>
+              </div>
+              <span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;" class="${badge}">${s.status.toUpperCase()}</span>
+            </div>`;
+          }).join('')
+        : '<p style="color:rgba(148,163,184,0.5);font-size:12px;padding:8px 0;">No medications scheduled today.</p>';
 
-      // Ledger Table
+      // Ledger
       const expBody = document.getElementById('expense-table-body');
-      if (!expenses.length) {
-        expBody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-400">No transactions recorded yet.</td></tr>';
-      } else {
-        expBody.innerHTML = expenses.map(e => `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-2.5 text-[11px] text-slate-500 whitespace-nowrap">${e.date}</td>
-            <td class="py-2.5 font-bold text-slate-800">${e.title}</td>
-            <td class="py-2.5"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${e.category}</span></td>
-            <td class="py-2.5 text-right font-extrabold text-slate-900">${formatAmount(e.amount)}</td>
-            <td class="py-2.5 text-center">
-              <button onclick="deleteExpense('${e.id}')" class="text-[11px] text-rose-500 hover:text-rose-700 font-bold">Delete</button>
-            </td>
-          </tr>
-        `).join('');
-      }
+      expBody.innerHTML = expenses.length
+        ? expenses.map(e => `
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.05);transition:background 0.2s;" onmouseenter="this.style.background='rgba(255,255,255,0.03)'" onmouseleave="this.style.background='transparent'">
+              <td style="padding:11px 0;color:rgba(148,163,184,0.6);white-space:nowrap;font-size:11px;">${e.date}</td>
+              <td style="padding:11px 6px;font-weight:700;color:#e2e8f0;font-size:12px;">${e.title}</td>
+              <td style="padding:11px 6px;"><span style="font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.07);color:rgba(148,163,184,0.8);">${e.category}</span></td>
+              <td style="padding:11px 0;text-align:right;font-weight:800;color:#34d399;font-size:12px;">${formatAmount(e.amount)}</td>
+              <td style="padding:11px 0;text-align:center;">
+                <button onclick="deleteExpense('${e.id}')" style="font-size:11px;font-weight:700;color:#f87171;background:none;border:none;cursor:pointer;font-family:inherit;">&#x2715;</button>
+              </td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" style="padding:20px;text-align:center;color:rgba(148,163,184,0.5);font-size:12px;">No transactions recorded yet.</td></tr>';
 
-      // Budget Bars
-      const bList = document.getElementById('budget-list');
-      if (!budgets.length) {
-        bList.innerHTML = '<p class="text-slate-400">No monthly budgets configured yet.</p>';
-      } else {
-        bList.innerHTML = budgets.map(b => {
-          const spent = expenses.filter(e => e.category === b.category).reduce((s, e) => s + e.amount, 0);
-          const pct = Math.min(Math.round((spent / b.monthlyLimit) * 100), 100);
-          const isOver = spent > b.monthlyLimit;
-          return `
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs font-semibold">
-                <span class="text-slate-700">${b.category}</span>
-                <span class="${isOver ? 'text-rose-600 font-bold' : 'text-slate-500'}">${formatAmount(spent)} / ${formatAmount(b.monthlyLimit)} (${pct}%)</span>
-              </div>
-              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                <div class="h-2 rounded-full transition-all duration-300 ${isOver ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-fin-500'}" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+      // Budget bars
+      const bListEl = document.getElementById('budget-list');
+      bListEl.innerHTML = budgets.length
+        ? budgets.map(b => {
+            const spent = expenses.filter(e => e.category === b.category).reduce((s,e) => s+e.amount, 0);
+            const pct   = Math.min(Math.round((spent / b.monthlyLimit) * 100), 100);
+            const isOver = spent > b.monthlyLimit;
+            const barColor = isOver ? '#f87171' : pct > 80 ? '#fbbf24' : '#34d399';
+            return `
+              <div style="margin-bottom:4px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px;">
+                  <span style="font-weight:600;color:#e2e8f0;">${b.category}</span>
+                  <span style="font-weight:700;color:${isOver?'#f87171':'rgba(148,163,184,0.7)'};">${formatAmount(spent)} / ${formatAmount(b.monthlyLimit)} (${pct}%)</span>
+                </div>
+                <div style="width:100%;background:rgba(255,255,255,0.08);border-radius:999px;height:6px;overflow:hidden;">
+                  <div class="prog-bar" style="width:${pct}%;height:100%;border-radius:999px;background:${barColor};box-shadow:0 0 8px ${barColor}60;"></div>
+                </div>
+              </div>`;
+          }).join('')
+        : '<p style="color:rgba(148,163,184,0.5);font-size:12px;">No monthly budgets configured yet.</p>';
 
-      // Dose Checklist
+      // Dose checklist
       const checkEl = document.getElementById('dose-checklist');
-      if (!todaySlots.length) {
-        checkEl.innerHTML = '<p class="text-slate-400 py-3">No doses scheduled for today.</p>';
-      } else {
-        checkEl.innerHTML = todaySlots.map(s => `
-          <div class="p-3 rounded-xl border border-slate-200/90 flex items-center justify-between gap-3 bg-white shadow-2xs">
-            <div>
-              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mr-1.5">${s.time}</span>
-              <span class="font-bold text-slate-800 text-xs">${s.med.name}</span>
-              <span class="text-[11px] text-slate-400 ml-1">(${s.med.dosage})</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="logDose('${s.med.id}', '${s.time}', 'taken')" class="text-xs px-2.5 py-1 rounded-lg font-bold transition active:scale-95 ${s.status === 'taken' ? 'bg-fin-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-fin-100 text-slate-700'}">✓ Taken</button>
-              <button onclick="logDose('${s.med.id}', '${s.time}', 'skipped')" class="text-xs px-2.5 py-1 rounded-lg font-bold transition active:scale-95 ${s.status === 'skipped' ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-amber-100 text-slate-700'}">Skip</button>
-            </div>
-          </div>
-        `).join('');
-      }
+      checkEl.innerHTML = todaySlots.length
+        ? todaySlots.map(s => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+              <div>
+                <span style="font-size:10px;font-weight:800;color:rgba(148,163,184,0.7);background:rgba(255,255,255,0.07);padding:2px 7px;border-radius:5px;margin-right:8px;">${s.time}</span>
+                <span style="font-size:12px;font-weight:700;color:#e2e8f0;">${s.med.name}</span>
+                <span style="font-size:11px;color:rgba(148,163,184,0.5);margin-left:4px;">(${s.med.dosage})</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button onclick="logDose('${s.med.id}','${s.time}','taken')" style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;transition:all 0.2s;${s.status==='taken'?'background:#10b981;color:#fff;box-shadow:0 0 10px rgba(16,185,129,0.4);':'background:rgba(16,185,129,0.1);color:#34d399;border:1px solid rgba(16,185,129,0.2);'}">&#x2713; Taken</button>
+                <button onclick="logDose('${s.med.id}','${s.time}','skipped')" style="font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;transition:all 0.2s;${s.status==='skipped'?'background:#f59e0b;color:#fff;':'background:rgba(245,158,11,0.1);color:#fbbf24;border:1px solid rgba(245,158,11,0.2);'}">Skip</button>
+              </div>
+            </div>`).join('')
+        : '<p style="color:rgba(148,163,184,0.5);font-size:12px;padding:8px 0;">No doses scheduled for today.</p>';
 
-      // Prescription Roster
+      // Prescription roster
       const rosterEl = document.getElementById('med-roster');
-      if (!meds.length) {
-        rosterEl.innerHTML = '<p class="text-slate-400 py-3">No prescriptions registered yet.</p>';
-      } else {
-        rosterEl.innerHTML = meds.map(m => `
-          <div class="py-2.5 flex items-center justify-between">
-            <div>
-              <span class="font-bold text-slate-800 text-xs">${m.name}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-med-50 text-med-700 font-bold ml-1.5">${m.dosage}</span>
-              <p class="text-[10px] text-slate-400 mt-0.5">${m.frequency} &bull; Times: ${m.scheduleTimes.join(', ')}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleMedStatus('${m.id}')" class="text-xs text-slate-400 hover:text-slate-700 font-medium">${m.active ? 'Pause' : 'Resume'}</button>
-              <button onclick="deleteMed('${m.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-bold">Delete</button>
-            </div>
-          </div>
-        `).join('');
-      }
+      rosterEl.innerHTML = meds.length
+        ? meds.map(m => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+              <div>
+                <span style="font-size:12px;font-weight:700;color:#e2e8f0;">${m.name}</span>
+                <span style="font-size:10px;font-weight:700;color:#2dd4bf;background:rgba(20,184,166,0.15);padding:2px 7px;border-radius:5px;margin-left:6px;">${m.dosage}</span>
+                <p style="font-size:10px;color:rgba(148,163,184,0.5);margin-top:3px;">${m.frequency} &bull; ${m.scheduleTimes.join(', ')}</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button onclick="toggleMedStatus('${m.id}')" style="font-size:11px;font-weight:600;color:rgba(148,163,184,0.7);background:none;border:none;cursor:pointer;font-family:inherit;">${m.active ? 'Pause' : 'Resume'}</button>
+                <button onclick="deleteMed('${m.id}')" style="font-size:11px;font-weight:700;color:#f87171;background:none;border:none;cursor:pointer;font-family:inherit;">Delete</button>
+              </div>
+            </div>`).join('')
+        : '<p style="color:rgba(148,163,184,0.5);font-size:12px;padding:8px 0;">No prescriptions registered yet.</p>';
     }
 
-    // Export & Backup
+    // ── Export / Import ──
     function exportCSV() {
       const expenses = getStorage(EXP_KEY);
       const rows = expenses.map(e => [e.id, `"${e.title}"`, e.amount.toFixed(2), e.category, e.date, `"${e.notes||''}"`].join(','));
       const csv = ['ID,Title,Amount,Category,Date,Notes', ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
       a.download = `expenses_${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
     }
-
     function exportJSON() {
-      const data = {
-        exportedAt: new Date().toISOString(),
-        expenses: getStorage(EXP_KEY),
-        budgets: getStorage(BUD_KEY),
-        medications: getStorage(MED_KEY),
-        doseRecords: getStorage(LOG_KEY)
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const data = { exportedAt: new Date().toISOString(), expenses: getStorage(EXP_KEY), budgets: getStorage(BUD_KEY), medications: getStorage(MED_KEY), doseRecords: getStorage(LOG_KEY) };
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       a.download = `planner_backup_${new Date().toISOString().split('T')[0]}.json`;
       a.click();
     }
-
     function importJSON(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1030,54 +1115,46 @@
       reader.onload = ev => {
         try {
           const d = JSON.parse(ev.target.result);
-          if (d.expenses) setStorage(EXP_KEY, d.expenses);
-          if (d.budgets) setStorage(BUD_KEY, d.budgets);
+          if (d.expenses)   setStorage(EXP_KEY, d.expenses);
+          if (d.budgets)    setStorage(BUD_KEY, d.budgets);
           if (d.medications) setStorage(MED_KEY, d.medications);
           if (d.doseRecords) setStorage(LOG_KEY, d.doseRecords);
           alert('Backup restored successfully!');
           renderAll();
-        } catch {
-          alert('Invalid backup format.');
-        }
+        } catch { alert('Invalid backup format.'); }
       };
       reader.readAsText(file);
     }
-
     function clearAllData() {
-      if (confirm('Permanently delete all stored financial records and medication logs?')) {
+      if (confirm('Permanently delete all stored data?')) {
         localStorage.clear();
         renderAll();
       }
     }
 
-    // Service Worker Registration
+    // ── PWA ──
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-
-    // PWA Install Prompt Listener
     let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
+    window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
       deferredPrompt = e;
       const btn = document.getElementById('install-btn');
-      if (btn) btn.classList.remove('hidden');
+      if (btn) btn.style.display = 'flex';
     });
-
     function triggerInstall() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
         deferredPrompt.userChoice.then(() => {
           deferredPrompt = null;
           const btn = document.getElementById('install-btn');
-          if (btn) btn.classList.add('hidden');
+          if (btn) btn.style.display = 'none';
         });
       }
     }
 
-    // Boot
+    // ── Boot ──
     document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
     renderAll();
   </script>
