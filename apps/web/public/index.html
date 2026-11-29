@@ -42,6 +42,17 @@
       </nav>
 
       <div class="flex items-center space-x-2">
+        <!-- Currency Selector -->
+        <select id="currency-select" onchange="changeCurrency(this.value)" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer" title="Select Currency">
+          <option value="INR">₹ INR (₹)</option>
+          <option value="USD">$ USD ($)</option>
+          <option value="EUR">€ EUR (€)</option>
+          <option value="GBP">£ GBP (£)</option>
+          <option value="AED">AED (د.إ)</option>
+          <option value="CAD">C$ CAD</option>
+          <option value="AUD">A$ AUD</option>
+        </select>
+
         <button id="install-btn" onclick="triggerInstall()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm flex items-center gap-1.5">
           <span>📱 Install App</span>
         </button>
@@ -68,7 +79,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tracked Expenses</p>
-          <p class="text-3xl font-extrabold text-emerald-600 mt-2" id="dash-total-spent">$0.00</p>
+          <p class="text-3xl font-extrabold text-emerald-600 mt-2" id="dash-total-spent">₹0.00</p>
           <div class="mt-4 flex items-center justify-between text-xs">
             <span class="text-slate-500" id="dash-exp-count">0 entries</span>
             <button onclick="switchTab('finance')" class="text-emerald-700 font-semibold hover:underline">Manage &rarr;</button>
@@ -136,7 +147,7 @@
         </div>
         <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
           <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Total Outflow</span>
-          <span class="text-xl font-bold text-emerald-600" id="fin-total-spent">$0.00</span>
+          <span class="text-xl font-bold text-emerald-600" id="fin-total-spent">₹0.00</span>
         </div>
       </div>
 
@@ -151,7 +162,7 @@
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Amount ($)</label>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (<span class="cur-sym">₹</span>)</label>
                   <input type="number" step="0.01" id="exp-amount" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
@@ -201,7 +212,7 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Limit ($)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Limit (<span class="cur-sym">₹</span>)</label>
                 <input type="number" step="1" id="bud-limit" required placeholder="e.g. 400" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
               </div>
               <button type="submit" class="w-full py-2 bg-slate-800 text-white font-medium rounded-lg text-xs hover:bg-slate-900 transition">Update Budget Limit</button>
@@ -318,6 +329,25 @@
         <p class="text-sm text-emerald-800">No external database, no analytics, no server transmission. Everything is kept inside your browser's local store.</p>
       </div>
 
+      <!-- Currency Preferences -->
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h4 class="font-bold text-slate-800 text-base">Currency & Regional Format</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Automatically detects Indian Rupee (₹) or your local currency. You can also share links with <code>?currency=INR</code> or <code>?currency=USD</code>.</p>
+          </div>
+          <select id="settings-currency-select" onchange="changeCurrency(this.value)" class="text-sm font-semibold px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 shadow-sm focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="INR">₹ INR - Indian Rupee (₹)</option>
+            <option value="USD">$ USD - US Dollar ($)</option>
+            <option value="EUR">€ EUR - Euro (€)</option>
+            <option value="GBP">£ GBP - British Pound (£)</option>
+            <option value="AED">AED - UAE Dirham (AED)</option>
+            <option value="CAD">C$ CAD - Canadian Dollar (C$)</option>
+            <option value="AUD">A$ AUD - Australian Dollar (A$)</option>
+          </select>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
           <h4 class="font-bold text-slate-800 text-base">Export Expenses (CSV)</h4>
@@ -367,6 +397,68 @@
     }
     function setStorage(key, val) {
       localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    // Currency Detection & Management
+    const CURRENCY_KEY = 'fhp_currency_v1';
+    const CURRENCIES = {
+      'INR': { symbol: '₹', code: 'INR', name: 'Indian Rupee' },
+      'USD': { symbol: '$', code: 'USD', name: 'US Dollar' },
+      'EUR': { symbol: '€', code: 'EUR', name: 'Euro' },
+      'GBP': { symbol: '£', code: 'GBP', name: 'British Pound' },
+      'AED': { symbol: 'AED ', code: 'AED', name: 'UAE Dirham' },
+      'CAD': { symbol: 'C$', code: 'CAD', name: 'Canadian Dollar' },
+      'AUD': { symbol: 'A$', code: 'AUD', name: 'Australian Dollar' }
+    };
+
+    function detectCurrency() {
+      // 1. From URL query parameter (e.g. ?currency=INR or ?c=usd)
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlCur = (urlParams.get('currency') || urlParams.get('c') || '').toUpperCase();
+      if (urlCur && CURRENCIES[urlCur]) {
+        localStorage.setItem(CURRENCY_KEY, urlCur);
+        return urlCur;
+      }
+
+      // 2. From saved user preference in localStorage
+      const saved = localStorage.getItem(CURRENCY_KEY);
+      if (saved && CURRENCIES[saved]) return saved;
+
+      // 3. Auto-detect from browser locale or timezone
+      try {
+        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+        const lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+        if (tz.includes('calcutta') || tz.includes('kolkata') || tz.includes('india') || lang.includes('-in') || lang === 'hi' || lang === 'ta' || lang === 'te' || lang === 'kn') {
+          return 'INR';
+        }
+        if (tz.includes('london') || lang.includes('-gb')) return 'GBP';
+        if (tz.includes('europe') || lang.includes('fr') || lang.includes('de') || lang.includes('es') || lang.includes('it')) return 'EUR';
+        if (tz.includes('dubai') || tz.includes('asia/dubai')) return 'AED';
+      } catch (e) {}
+
+      // Default to INR for Indian audience or USD
+      return 'INR';
+    }
+
+    function getActiveCurrency() {
+      const code = localStorage.getItem(CURRENCY_KEY) || detectCurrency();
+      return CURRENCIES[code] || CURRENCIES['INR'];
+    }
+
+    function changeCurrency(code) {
+      if (CURRENCIES[code]) {
+        localStorage.setItem(CURRENCY_KEY, code);
+        renderAll();
+      }
+    }
+
+    function formatAmount(val) {
+      const cur = getActiveCurrency();
+      const num = Number(val) || 0;
+      if (cur.code === 'INR') {
+        return cur.symbol + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return cur.symbol + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     // Tab Switching
@@ -484,9 +576,17 @@
       const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
       const todayStr = new Date().toISOString().split('T')[0];
 
+      // Sync active currency select and symbol labels
+      const cur = getActiveCurrency();
+      const curSelect = document.getElementById('currency-select');
+      if (curSelect) curSelect.value = cur.code;
+      const sCurSelect = document.getElementById('settings-currency-select');
+      if (sCurSelect) sCurSelect.value = cur.code;
+      document.querySelectorAll('.cur-sym').forEach(el => el.innerText = cur.symbol.trim());
+
       // Dashboard stats
-      document.getElementById('dash-total-spent').innerText = '$' + totalSpent.toFixed(2);
-      document.getElementById('fin-total-spent').innerText = '$' + totalSpent.toFixed(2);
+      document.getElementById('dash-total-spent').innerText = formatAmount(totalSpent);
+      document.getElementById('fin-total-spent').innerText = formatAmount(totalSpent);
       document.getElementById('dash-exp-count').innerText = expenses.length + ' entries';
       document.getElementById('dash-meds-count').innerText = meds.filter(m => m.active).length;
 
@@ -519,7 +619,7 @@
               <p class="font-medium text-slate-800 text-sm">${e.title}</p>
               <p class="text-xs text-slate-400">${e.category} &bull; ${e.date}</p>
             </div>
-            <span class="font-bold text-slate-700 text-sm">$${e.amount.toFixed(2)}</span>
+            <span class="font-bold text-slate-700 text-sm">${formatAmount(e.amount)}</span>
           </div>
         `).join('');
       }
@@ -547,7 +647,7 @@
           <td class="py-3 text-xs text-slate-500 whitespace-nowrap">${e.date}</td>
           <td class="py-3 font-medium text-slate-800">${e.title}</td>
           <td class="py-3"><span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${e.category}</span></td>
-          <td class="py-3 text-right font-bold text-slate-800">$${e.amount.toFixed(2)}</td>
+          <td class="py-3 text-right font-bold text-slate-800">${formatAmount(e.amount)}</td>
           <td class="py-3 text-center">
             <button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-semibold">Delete</button>
           </td>
@@ -567,7 +667,7 @@
             <div class="space-y-1">
               <div class="flex justify-between text-xs font-medium">
                 <span class="text-slate-700 font-semibold">${b.category}</span>
-                <span class="${isOver ? 'text-rose-600 font-bold' : 'text-slate-500'}">$${spent.toFixed(2)} / $${b.monthlyLimit.toFixed(2)} (${pct}%)</span>
+                <span class="${isOver ? 'text-rose-600 font-bold' : 'text-slate-500'}">${formatAmount(spent)} / ${formatAmount(b.monthlyLimit)} (${pct}%)</span>
               </div>
               <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                 <div class="h-2.5 rounded-full ${isOver ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
