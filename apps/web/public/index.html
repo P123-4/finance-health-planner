@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance & Health Daily Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shadow">
+          FH
+        </div>
+        <div>
+          <span class="font-bold text-slate-800 text-base leading-tight block">Daily Planner</span>
+          <span class="text-[11px] text-slate-500 font-medium">Finance & Health Hub</span>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-1 sm:space-x-3 text-sm font-medium">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 font-semibold transition">Dashboard</button>
+        <button onclick="switchTab('finance')" id="nav-finance" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">Finance</button>
+        <button onclick="switchTab('health')" id="nav-health" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">Medications</button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">Privacy & Export</button>
+      </nav>
+
+      <div class="hidden sm:flex items-center text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+        100% Local Storage
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- 1. DASHBOARD VIEW -->
+    <div id="view-dashboard" class="space-y-8">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white shadow-md">
+        <h2 class="text-2xl font-bold">Daily Balance & Health Hub</h2>
+        <p class="text-emerald-100 text-sm mt-1">
+          Your dual-track personal manager. Track spending and maintain medication compliance securely on your device.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tracked Expenses</p>
+          <p class="text-3xl font-extrabold text-emerald-600 mt-2" id="dash-total-spent">$0.00</p>
+          <div class="mt-4 flex items-center justify-between text-xs">
+            <span class="text-slate-500" id="dash-exp-count">0 entries</span>
+            <button onclick="switchTab('finance')" class="text-emerald-700 font-semibold hover:underline">Manage &rarr;</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Prescriptions</p>
+          <p class="text-3xl font-extrabold text-blue-600 mt-2" id="dash-meds-count">0</p>
+          <div class="mt-4 flex items-center justify-between text-xs">
+            <span class="text-slate-500" id="dash-dose-count">0 doses scheduled</span>
+            <button onclick="switchTab('health')" class="text-blue-700 font-semibold hover:underline">Schedule &rarr;</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today Adherence</p>
+          <p class="text-3xl font-extrabold text-purple-600 mt-2" id="dash-adherence">100%</p>
+          <div class="mt-4 flex items-center justify-between text-xs">
+            <span class="text-slate-500" id="dash-adherence-detail">All completed</span>
+            <button onclick="switchTab('health')" class="text-purple-700 font-semibold hover:underline">Log Doses &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-800 text-lg">Recent Expenses</h3>
+              <button onclick="switchTab('finance')" class="text-xs font-semibold text-emerald-600 hover:underline">View All</button>
+            </div>
+            <div id="dash-recent-expenses" class="divide-y divide-slate-100 text-sm text-slate-500 py-4">
+              No expenses recorded yet.
+            </div>
+          </div>
+          <button onclick="switchTab('finance')" class="mt-4 w-full py-2 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-semibold hover:bg-emerald-100 transition">
+            + Log New Expense
+          </button>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-800 text-lg">Today's Medication Routine</h3>
+              <button onclick="switchTab('health')" class="text-xs font-semibold text-blue-600 hover:underline">Full Schedule</button>
+            </div>
+            <div id="dash-recent-meds" class="divide-y divide-slate-100 text-sm text-slate-500 py-4">
+              No medications scheduled yet.
+            </div>
+          </div>
+          <button onclick="switchTab('health')" class="mt-4 w-full py-2 bg-blue-50 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-100 transition">
+            + Manage Medications
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. FINANCE VIEW -->
+    <div id="view-finance" class="hidden space-y-8">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Expense & Budget Tracker</h2>
+          <p class="text-sm text-slate-500">Record purchases, monitor category limits, and inspect spending patterns</p>
+        </div>
+        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Total Outflow</span>
+          <span class="text-xl font-bold text-emerald-600" id="fin-total-spent">$0.00</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4 text-base">+ Record New Expense</h3>
+            <form id="expense-form" class="space-y-3" onsubmit="handleSaveExpense(event)">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Title / Store</label>
+                <input type="text" id="exp-title" required placeholder="e.g. Supermarket, Pharmacy" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Amount ($)</label>
+                  <input type="number" step="0.01" id="exp-amount" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+                  <input type="date" id="exp-date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                <select id="exp-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                  <option value="Housing">Housing</option>
+                  <option value="Groceries">Groceries</option>
+                  <option value="Transportation">Transportation</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Dining & Leisure">Dining & Leisure</option>
+                  <option value="Education">Education</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Savings">Savings</option>
+                  <option value="Miscellaneous">Miscellaneous</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
+                <input type="text" id="exp-notes" placeholder="Invoice or payment info" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-semibold rounded-lg text-sm hover:bg-emerald-700 transition">Save Expense</button>
+            </form>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-3 text-base">Set Monthly Category Budget</h3>
+            <form id="budget-form" class="space-y-3" onsubmit="handleSaveBudget(event)">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                <select id="bud-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                  <option value="Housing">Housing</option>
+                  <option value="Groceries">Groceries</option>
+                  <option value="Transportation">Transportation</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Dining & Leisure">Dining & Leisure</option>
+                  <option value="Education">Education</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Savings">Savings</option>
+                  <option value="Miscellaneous">Miscellaneous</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Limit ($)</label>
+                <input type="number" step="1" id="bud-limit" required placeholder="e.g. 400" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              </div>
+              <button type="submit" class="w-full py-2 bg-slate-800 text-white font-medium rounded-lg text-xs hover:bg-slate-900 transition">Update Budget Limit</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+          <div id="budget-container" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4 text-base">Monthly Category Progress</h3>
+            <div id="budget-list" class="space-y-4 text-xs text-slate-400">No monthly budgets configured yet.</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4 text-base">Transactions</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                    <th class="pb-3">Date</th>
+                    <th class="pb-3">Item</th>
+                    <th class="pb-3">Category</th>
+                    <th class="pb-3 text-right">Amount</th>
+                    <th class="pb-3 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="expense-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. HEALTH VIEW -->
+    <div id="view-health" class="hidden space-y-8">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Medication & Health Routine</h2>
+          <p class="text-sm text-slate-500">Maintain daily dose schedules with privacy-first client-side logs</p>
+        </div>
+        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Today Adherence</span>
+          <span class="text-xl font-bold text-blue-600" id="health-adherence">100%</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="space-y-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4 text-base">+ Add Medication / Vitamin</h3>
+            <form id="med-form" class="space-y-3" onsubmit="handleSaveMedication(event)">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Medication Name</label>
+                <input type="text" id="med-name" required placeholder="e.g. Amoxicillin, Vitamin D3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Dosage</label>
+                  <input type="text" id="med-dosage" required placeholder="500mg, 1 tab" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Frequency</label>
+                  <select id="med-freq" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                    <option value="Daily">Daily</option>
+                    <option value="Twice daily">Twice daily</option>
+                    <option value="Three times daily">Three times daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="As needed">As needed</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Times (24h, comma separated)</label>
+                <input type="text" id="med-times" value="08:00" placeholder="08:00, 20:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Instructions (Optional)</label>
+                <input type="text" id="med-inst" placeholder="Take after meal" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-semibold rounded-lg text-sm hover:bg-blue-700 transition">Save Schedule</button>
+            </form>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+            <p class="font-bold mb-1">Important Notice:</p>
+            This module is an organizational tool stored exclusively on your device. It does not replace medical supervision. Always follow the explicit instructions on your prescription label.
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-3 text-base">Today's Dose Checklist</h3>
+            <div id="dose-checklist" class="space-y-3 text-xs text-slate-400">No active routines scheduled today.</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4 text-base">Prescription Roster</h3>
+            <div id="med-roster" class="divide-y divide-slate-100 text-sm text-slate-500">No medications logged yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. SETTINGS VIEW -->
+    <div id="view-settings" class="hidden max-w-4xl mx-auto space-y-8">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-800">Privacy & Data Management</h2>
+        <p class="text-sm text-slate-500">Your data belongs to you. Export, restore, or wipe your records locally at any time.</p>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 space-y-2">
+        <h3 class="font-bold text-emerald-950 text-base">✓ 100% Client-Side Privacy</h3>
+        <p class="text-sm text-emerald-800">No external database, no analytics, no server transmission. Everything is kept inside your browser's local store.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <h4 class="font-bold text-slate-800 text-base">Export Expenses (CSV)</h4>
+          <p class="text-xs text-slate-500">Download formatted CSV table for Microsoft Excel or Google Sheets.</p>
+          <button onclick="exportCSV()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-sm transition">Download CSV</button>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <h4 class="font-bold text-slate-800 text-base">Full Backup (JSON)</h4>
+          <p class="text-xs text-slate-500">Download a full JSON archive of all transactions, budgets, and medication doses.</p>
+          <button onclick="exportJSON()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition">Download JSON</button>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <h4 class="font-bold text-slate-800 text-base">Restore Data from Backup</h4>
+        <input type="file" id="import-input" accept=".json" onchange="importJSON(event)" class="text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+        <div class="border-t border-slate-100 pt-4 flex justify-between items-center">
+          <div>
+            <h5 class="font-bold text-rose-600 text-sm">Reset Application</h5>
+            <p class="text-xs text-slate-400">Wipe all stored data completely.</p>
+          </div>
+          <button onclick="clearAllData()" class="px-4 py-2 bg-rose-50 border border-rose-200 text-rose-700 font-semibold rounded-lg text-xs hover:bg-rose-100">Clear All</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>Daily Balance &bull; Client-side local data storage.</p>
+      <p class="text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-200 font-medium">
+        Disclaimer: Not intended as medical or licensed financial guidance.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // State Keys
+    const EXP_KEY = 'fhp_expenses_v1';
+    const BUD_KEY = 'fhp_budgets_v1';
+    const MED_KEY = 'fhp_medications_v1';
+    const LOG_KEY = 'fhp_dose_logs_v1';
+
+    function getStorage(key) {
+      try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+    }
+    function setStorage(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    // Tab Switching
+    function switchTab(tab) {
+      ['dashboard', 'finance', 'health', 'settings'].forEach(t => {
+        const view = document.getElementById('view-' + t);
+        const btn = document.getElementById('nav-' + t);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 font-semibold transition';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition';
+        }
+      });
+      renderAll();
+    }
+
+    // Expense Handlers
+    function handleSaveExpense(e) {
+      e.preventDefault();
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const date = document.getElementById('exp-date').value;
+      const category = document.getElementById('exp-category').value;
+      const notes = document.getElementById('exp-notes').value.trim();
+
+      const expenses = getStorage(EXP_KEY);
+      expenses.unshift({
+        id: 'exp_' + Date.now().toString(36),
+        title, amount, date, category, notes, createdAt: Date.now()
+      });
+      setStorage(EXP_KEY, expenses);
+      document.getElementById('expense-form').reset();
+      document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+      renderAll();
+    }
+
+    function deleteExpense(id) {
+      const expenses = getStorage(EXP_KEY).filter(e => e.id !== id);
+      setStorage(EXP_KEY, expenses);
+      renderAll();
+    }
+
+    function handleSaveBudget(e) {
+      e.preventDefault();
+      const category = document.getElementById('bud-category').value;
+      const monthlyLimit = parseFloat(document.getElementById('bud-limit').value);
+      const budgets = getStorage(BUD_KEY);
+      const idx = budgets.findIndex(b => b.category === category);
+      if (idx >= 0) budgets[idx].monthlyLimit = monthlyLimit;
+      else budgets.push({ category, monthlyLimit });
+      setStorage(BUD_KEY, budgets);
+      document.getElementById('bud-limit').value = '';
+      renderAll();
+    }
+
+    // Medication Handlers
+    function handleSaveMedication(e) {
+      e.preventDefault();
+      const name = document.getElementById('med-name').value.trim();
+      const dosage = document.getElementById('med-dosage').value.trim();
+      const frequency = document.getElementById('med-freq').value;
+      const times = document.getElementById('med-times').value.split(',').map(s => s.trim()).filter(Boolean);
+      const instructions = document.getElementById('med-inst').value.trim();
+
+      const meds = getStorage(MED_KEY);
+      meds.unshift({
+        id: 'med_' + Date.now().toString(36),
+        name, dosage, frequency,
+        scheduleTimes: times.length ? times : ['08:00'],
+        instructions, active: true, createdAt: Date.now()
+      });
+      setStorage(MED_KEY, meds);
+      document.getElementById('med-form').reset();
+      document.getElementById('med-times').value = '08:00';
+      renderAll();
+    }
+
+    function toggleMedStatus(id) {
+      const meds = getStorage(MED_KEY).map(m => m.id === id ? { ...m, active: !m.active } : m);
+      setStorage(MED_KEY, meds);
+      renderAll();
+    }
+
+    function deleteMed(id) {
+      const meds = getStorage(MED_KEY).filter(m => m.id !== id);
+      setStorage(MED_KEY, meds);
+      renderAll();
+    }
+
+    function logDose(medId, time, status) {
+      const logs = getStorage(LOG_KEY);
+      const fullTime = `${new Date().toISOString().split('T')[0]} ${time}`;
+      const idx = logs.findIndex(l => l.medicationId === medId && l.scheduledTime === fullTime);
+      const entry = {
+        id: 'log_' + Date.now().toString(36),
+        medicationId: medId,
+        scheduledTime: fullTime,
+        status, actionTime: Date.now()
+      };
+      if (idx >= 0) logs[idx] = entry;
+      else logs.unshift(entry);
+      setStorage(LOG_KEY, logs);
+      renderAll();
+    }
+
+    // Render Data
+    function renderAll() {
+      const expenses = getStorage(EXP_KEY);
+      const budgets = getStorage(BUD_KEY);
+      const meds = getStorage(MED_KEY);
+      const logs = getStorage(LOG_KEY);
+
+      const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      // Dashboard stats
+      document.getElementById('dash-total-spent').innerText = '$' + totalSpent.toFixed(2);
+      document.getElementById('fin-total-spent').innerText = '$' + totalSpent.toFixed(2);
+      document.getElementById('dash-exp-count').innerText = expenses.length + ' entries';
+      document.getElementById('dash-meds-count').innerText = meds.filter(m => m.active).length;
+
+      // Compile today dose slots
+      const todaySlots = [];
+      meds.filter(m => m.active).forEach(m => {
+        m.scheduleTimes.forEach(t => {
+          const fullTime = `${todayStr} ${t}`;
+          const log = logs.find(l => l.medicationId === m.id && l.scheduledTime === fullTime);
+          todaySlots.push({ med: m, time: t, status: log ? log.status : 'pending' });
+        });
+      });
+      todaySlots.sort((a,b) => a.time.localeCompare(b.time));
+
+      const takenCount = todaySlots.filter(s => s.status === 'taken').length;
+      const rate = todaySlots.length ? Math.round((takenCount / todaySlots.length) * 100) : 100;
+      document.getElementById('dash-adherence').innerText = rate + '%';
+      document.getElementById('health-adherence').innerText = rate + '%';
+      document.getElementById('dash-dose-count').innerText = todaySlots.length + ' doses scheduled';
+      document.getElementById('dash-adherence-detail').innerText = `${takenCount} of ${todaySlots.length} completed`;
+
+      // Recent expenses
+      const recentExp = document.getElementById('dash-recent-expenses');
+      if (!expenses.length) {
+        recentExp.innerHTML = '<p class="py-4 text-center">No expenses recorded yet.</p>';
+      } else {
+        recentExp.innerHTML = expenses.slice(0, 4).map(e => `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-medium text-slate-800 text-sm">${e.title}</p>
+              <p class="text-xs text-slate-400">${e.category} &bull; ${e.date}</p>
+            </div>
+            <span class="font-bold text-slate-700 text-sm">$${e.amount.toFixed(2)}</span>
+          </div>
+        `).join('');
+      }
+
+      // Recent meds
+      const recentMeds = document.getElementById('dash-recent-meds');
+      if (!todaySlots.length) {
+        recentMeds.innerHTML = '<p class="py-4 text-center">No medications scheduled today.</p>';
+      } else {
+        recentMeds.innerHTML = todaySlots.slice(0, 4).map(s => `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-medium text-slate-800 text-sm">${s.med.name} <span class="text-xs text-slate-400">(${s.med.dosage})</span></p>
+              <p class="text-xs text-slate-400">${s.time}</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded font-semibold ${s.status === 'taken' ? 'bg-emerald-100 text-emerald-800' : s.status === 'skipped' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${s.status}</span>
+          </div>
+        `).join('');
+      }
+
+      // Expense Table
+      const expBody = document.getElementById('expense-table-body');
+      expBody.innerHTML = expenses.map(e => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 text-xs text-slate-500 whitespace-nowrap">${e.date}</td>
+          <td class="py-3 font-medium text-slate-800">${e.title}</td>
+          <td class="py-3"><span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${e.category}</span></td>
+          <td class="py-3 text-right font-bold text-slate-800">$${e.amount.toFixed(2)}</td>
+          <td class="py-3 text-center">
+            <button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-semibold">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Budgets
+      const bList = document.getElementById('budget-list');
+      if (!budgets.length) {
+        bList.innerHTML = '<p class="text-slate-400">No monthly budgets configured yet.</p>';
+      } else {
+        bList.innerHTML = budgets.map(b => {
+          const spent = expenses.filter(e => e.category === b.category).reduce((s, e) => s + e.amount, 0);
+          const pct = Math.min(Math.round((spent / b.monthlyLimit) * 100), 100);
+          const isOver = spent > b.monthlyLimit;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-medium">
+                <span class="text-slate-700 font-semibold">${b.category}</span>
+                <span class="${isOver ? 'text-rose-600 font-bold' : 'text-slate-500'}">$${spent.toFixed(2)} / $${b.monthlyLimit.toFixed(2)} (${pct}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="h-2.5 rounded-full ${isOver ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Dose Checklist
+      const checkEl = document.getElementById('dose-checklist');
+      if (!todaySlots.length) {
+        checkEl.innerHTML = '<p class="text-slate-400 py-4 text-center">No active medication routines scheduled today.</p>';
+      } else {
+        checkEl.innerHTML = todaySlots.map(s => `
+          <div class="p-3 rounded-lg border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 mr-2">${s.time}</span>
+              <span class="font-semibold text-slate-800 text-sm">${s.med.name}</span>
+              <span class="text-xs text-slate-400">(${s.med.dosage})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="logDose('${s.med.id}', '${s.time}', 'taken')" class="text-xs px-2.5 py-1 rounded font-semibold ${s.status === 'taken' ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-100 text-slate-700'}">✓ Taken</button>
+              <button onclick="logDose('${s.med.id}', '${s.time}', 'skipped')" class="text-xs px-2.5 py-1 rounded font-semibold ${s.status === 'skipped' ? 'bg-amber-600 text-white' : 'bg-slate-100 hover:bg-amber-100 text-slate-700'}">Skip</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Medication Roster
+      const rosterEl = document.getElementById('med-roster');
+      if (!meds.length) {
+        rosterEl.innerHTML = '<p class="text-slate-400 py-4 text-center">No medications logged yet.</p>';
+      } else {
+        rosterEl.innerHTML = meds.map(m => `
+          <div class="py-3 flex items-center justify-between">
+            <div>
+              <span class="font-medium text-slate-800 text-sm">${m.name}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 ml-2">${m.dosage}</span>
+              <p class="text-xs text-slate-400 mt-0.5">${m.frequency} &bull; ${m.scheduleTimes.join(', ')}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="toggleMedStatus('${m.id}')" class="text-xs text-slate-500 hover:text-slate-800">${m.active ? 'Pause' : 'Resume'}</button>
+              <button onclick="deleteMed('${m.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-semibold">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Export & Backup
+    function exportCSV() {
+      const expenses = getStorage(EXP_KEY);
+      const rows = expenses.map(e => [e.id, `"${e.title}"`, e.amount.toFixed(2), e.category, e.date, `"${e.notes||''}"`].join(','));
+      const csv = ['ID,Title,Amount,Category,Date,Notes', ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `expenses_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        expenses: getStorage(EXP_KEY),
+        budgets: getStorage(BUD_KEY),
+        medications: getStorage(MED_KEY),
+        doseRecords: getStorage(LOG_KEY)
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `planner_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (d.expenses) setStorage(EXP_KEY, d.expenses);
+          if (d.budgets) setStorage(BUD_KEY, d.budgets);
+          if (d.medications) setStorage(MED_KEY, d.medications);
+          if (d.doseRecords) setStorage(LOG_KEY, d.doseRecords);
+          alert('Backup restored successfully!');
+          renderAll();
+        } catch {
+          alert('Invalid backup format.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (confirm('Delete all stored records?')) {
+        localStorage.clear();
+        renderAll();
+      }
+    }
+
+    // Initialize
+    document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+    renderAll();
+  </script>
+</body>
+</html>
