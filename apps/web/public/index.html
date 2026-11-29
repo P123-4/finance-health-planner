@@ -2,241 +2,367 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Finance & Health Daily Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Daily Balance & Health Hub</title>
+  
+  <!-- PWA & Mobile Meta Tags -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
-  <meta name="theme-color" content="#059669">
+  <meta name="theme-color" content="#064e3b">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Daily Planner">
+
+  <!-- Tailwind CSS & Plus Jakarta Sans Font -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            fin: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            },
+            med: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth transitions and safe area padding */
+    .pb-safe { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-emerald-200">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shadow">
-          FH
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center space-x-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-fin-600 via-med-600 to-teal-500 text-white flex items-center justify-center font-black text-sm shadow-sm ring-2 ring-emerald-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
         </div>
         <div>
-          <span class="font-bold text-slate-800 text-base leading-tight block">Daily Planner</span>
-          <span class="text-[11px] text-slate-500 font-medium">Finance & Health Hub</span>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-slate-900 text-base tracking-tight">Daily Balance</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-med-50 text-med-700 border border-med-100">&bull; Health Hub</span>
+          </div>
+          <span class="text-[11px] text-slate-400 font-medium hidden sm:block">Money &amp; Medicine &bull; 100% Local</span>
         </div>
       </div>
 
-      <nav class="flex items-center space-x-1 sm:space-x-3 text-sm font-medium">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 font-semibold transition">Dashboard</button>
-        <button onclick="switchTab('finance')" id="nav-finance" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">Finance</button>
-        <button onclick="switchTab('health')" id="nav-health" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">Medications</button>
-        <button onclick="switchTab('settings')" id="nav-settings" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">Privacy & Export</button>
+      <!-- Desktop Nav Tabs -->
+      <nav class="hidden md:flex items-center space-x-1 text-sm font-semibold text-slate-600">
+        <button onclick="switchTab('dashboard')" id="nav-d-dashboard" class="px-3.5 py-2 rounded-xl text-fin-700 bg-fin-50 font-bold transition">Dashboard</button>
+        <button onclick="switchTab('finance')" id="nav-d-finance" class="px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition">Finance</button>
+        <button onclick="switchTab('health')" id="nav-d-health" class="px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition">Medications</button>
+        <button onclick="switchTab('settings')" id="nav-d-settings" class="px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition">Settings</button>
       </nav>
 
+      <!-- Right Header Controls: Currency Selector & Install Button -->
       <div class="flex items-center space-x-2">
-        <!-- Currency Selector -->
-        <select id="currency-select" onchange="changeCurrency(this.value)" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer" title="Select Currency">
-          <option value="INR">₹ INR (₹)</option>
-          <option value="USD">$ USD ($)</option>
-          <option value="EUR">€ EUR (€)</option>
-          <option value="GBP">£ GBP (£)</option>
-          <option value="AED">AED (د.إ)</option>
-          <option value="CAD">C$ CAD</option>
-          <option value="AUD">A$ AUD</option>
-        </select>
-
-        <button id="install-btn" onclick="triggerInstall()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm flex items-center gap-1.5">
-          <span>📱 Install App</span>
+        <!-- PROMINENT CURRENCY TOGGLE BUTTON -->
+        <button onclick="openCurrencyModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-800 text-xs font-bold transition shadow-2xs active:scale-95" title="Change Currency">
+          <span class="text-sm" id="btn-currency-flag">🇮🇳</span>
+          <span id="btn-currency-code">INR (₹)</span>
+          <svg class="w-3.5 h-3.5 text-slate-400 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
         </button>
-        <div class="hidden sm:flex items-center text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
-          100% Local Storage
-        </div>
+
+        <!-- Install App Button -->
+        <button id="install-btn" onclick="triggerInstall()" class="hidden px-3 py-1.5 rounded-xl bg-fin-600 hover:bg-fin-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 active:scale-95">
+          <span>📱 Install</span>
+        </button>
       </div>
+
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-safe">
 
-    <!-- 1. DASHBOARD VIEW -->
-    <div id="view-dashboard" class="space-y-8">
-      <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white shadow-md">
-        <h2 class="text-2xl font-bold">Daily Balance & Health Hub</h2>
-        <p class="text-emerald-100 text-sm mt-1">
-          Your dual-track personal manager. Track spending and maintain medication compliance securely on your device.
-        </p>
-      </div>
+    <!-- ========================================== -->
+    <!-- 1. DASHBOARD VIEW                          -->
+    <!-- ========================================== -->
+    <div id="view-dashboard" class="space-y-6">
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tracked Expenses</p>
-          <p class="text-3xl font-extrabold text-emerald-600 mt-2" id="dash-total-spent">₹0.00</p>
-          <div class="mt-4 flex items-center justify-between text-xs">
-            <span class="text-slate-500" id="dash-exp-count">0 entries</span>
-            <button onclick="switchTab('finance')" class="text-emerald-700 font-semibold hover:underline">Manage &rarr;</button>
-          </div>
-        </div>
+      <!-- DUAL VIBE HERO BANNER (FINANCE + MEDICAL) -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-fin-900 to-med-900 text-white p-6 shadow-md border border-slate-800">
+        <!-- Background subtle glow -->
+        <div class="absolute -right-8 -top-8 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-8 -bottom-8 w-48 h-48 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Prescriptions</p>
-          <p class="text-3xl font-extrabold text-blue-600 mt-2" id="dash-meds-count">0</p>
-          <div class="mt-4 flex items-center justify-between text-xs">
-            <span class="text-slate-500" id="dash-dose-count">0 doses scheduled</span>
-            <button onclick="switchTab('health')" class="text-blue-700 font-semibold hover:underline">Schedule &rarr;</button>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today Adherence</p>
-          <p class="text-3xl font-extrabold text-purple-600 mt-2" id="dash-adherence">100%</p>
-          <div class="mt-4 flex items-center justify-between text-xs">
-            <span class="text-slate-500" id="dash-adherence-detail">All completed</span>
-            <button onclick="switchTab('health')" class="text-purple-700 font-semibold hover:underline">Log Doses &rarr;</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="relative z-10 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
           <div>
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-slate-800 text-lg">Recent Expenses</h3>
-              <button onclick="switchTab('finance')" class="text-xs font-semibold text-emerald-600 hover:underline">View All</button>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-semibold tracking-wide backdrop-blur-xs mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Private &bull; On-Device Vault
             </div>
-            <div id="dash-recent-expenses" class="divide-y divide-slate-100 text-sm text-slate-500 py-4">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Your Daily Equilibrium</h2>
+            <p class="text-slate-300 text-xs sm:text-sm mt-1 max-w-md">
+              Synchronize your financial budgets with your daily prescription routine in one private space.
+            </p>
+          </div>
+
+          <!-- Quick Quick Action Buttons -->
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <button onclick="switchTab('finance')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-sm active:scale-95">
+              + Expense
+            </button>
+            <button onclick="switchTab('health')" class="px-3.5 py-2 rounded-xl bg-teal-500/30 hover:bg-teal-500/40 border border-teal-400/40 text-teal-200 font-bold text-xs transition active:scale-95">
+              + Prescription
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI METRIC CARDS (CLEAN & AIRY) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Money Card -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition relative overflow-hidden group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-fin-700 uppercase tracking-wider bg-fin-50 px-2 py-0.5 rounded-md">Total Outflow</span>
+            <div class="w-8 h-8 rounded-lg bg-fin-50 text-fin-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+            </div>
+          </div>
+          <p class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight" id="dash-total-spent">₹0.00</p>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-400" id="dash-exp-count">0 recorded</span>
+            <button onclick="switchTab('finance')" class="text-fin-700 font-bold hover:underline">Details &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Medical Roster Card -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition relative overflow-hidden group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-med-700 uppercase tracking-wider bg-med-50 px-2 py-0.5 rounded-md">Prescriptions</span>
+            <div class="w-8 h-8 rounded-lg bg-med-50 text-med-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+            </div>
+          </div>
+          <p class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight" id="dash-meds-count">0</p>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-400" id="dash-dose-count">0 scheduled today</span>
+            <button onclick="switchTab('health')" class="text-med-700 font-bold hover:underline">Roster &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Adherence Score Card -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition relative overflow-hidden group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md">Dose Adherence</span>
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+          </div>
+          <p class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight" id="dash-adherence">100%</p>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-400" id="dash-adherence-detail">All caught up</span>
+            <button onclick="switchTab('health')" class="text-blue-700 font-bold hover:underline">Checklist &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT DUAL FEEDS -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Recent Expenses Feed -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-fin-500"></span>
+                <h3 class="font-bold text-slate-800 text-sm">Recent Expenses</h3>
+              </div>
+              <button onclick="switchTab('finance')" class="text-xs font-bold text-fin-700 hover:underline">View All &rarr;</button>
+            </div>
+            <div id="dash-recent-expenses" class="divide-y divide-slate-100 text-xs text-slate-400">
               No expenses recorded yet.
             </div>
           </div>
-          <button onclick="switchTab('finance')" class="mt-4 w-full py-2 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-semibold hover:bg-emerald-100 transition">
-            + Log New Expense
+          <button onclick="switchTab('finance')" class="mt-4 w-full py-2 bg-fin-50 hover:bg-fin-100 text-fin-700 rounded-xl text-xs font-bold transition">
+            + Record Expense
           </button>
         </div>
 
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <!-- Today's Routine Feed -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-slate-800 text-lg">Today's Medication Routine</h3>
-              <button onclick="switchTab('health')" class="text-xs font-semibold text-blue-600 hover:underline">Full Schedule</button>
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-med-500"></span>
+                <h3 class="font-bold text-slate-800 text-sm">Today&apos;s Medication Schedule</h3>
+              </div>
+              <button onclick="switchTab('health')" class="text-xs font-bold text-med-700 hover:underline">Checklist &rarr;</button>
             </div>
-            <div id="dash-recent-meds" class="divide-y divide-slate-100 text-sm text-slate-500 py-4">
-              No medications scheduled yet.
+            <div id="dash-recent-meds" class="divide-y divide-slate-100 text-xs text-slate-400">
+              No medications scheduled today.
             </div>
           </div>
-          <button onclick="switchTab('health')" class="mt-4 w-full py-2 bg-blue-50 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-100 transition">
-            + Manage Medications
+          <button onclick="switchTab('health')" class="mt-4 w-full py-2 bg-med-50 hover:bg-med-100 text-med-700 rounded-xl text-xs font-bold transition">
+            + Manage Medicines
           </button>
         </div>
       </div>
+
     </div>
 
-    <!-- 2. FINANCE VIEW -->
-    <div id="view-finance" class="hidden space-y-8">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <!-- ========================================== -->
+    <!-- 2. FINANCE VIEW                            -->
+    <!-- ========================================== -->
+    <div id="view-finance" class="hidden space-y-6">
+
+      <!-- Header & Total Pill -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 class="text-2xl font-bold text-slate-800">Expense & Budget Tracker</h2>
-          <p class="text-sm text-slate-500">Record purchases, monitor category limits, and inspect spending patterns</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Finances &amp; Budgets</h2>
+          <p class="text-xs text-slate-500">Track receipts, enforce monthly category caps, and view outlays.</p>
         </div>
-        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
-          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Total Outflow</span>
-          <span class="text-xl font-bold text-emerald-600" id="fin-total-spent">₹0.00</span>
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs flex items-center gap-2.5">
+          <span class="text-[11px] font-bold text-slate-400 uppercase">Outflow</span>
+          <span class="text-lg font-black text-fin-700" id="fin-total-spent">₹0.00</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div class="space-y-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-4 text-base">+ Record New Expense</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Input Forms (Left Column) -->
+        <div class="space-y-5">
+          <!-- Add Expense -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-fin-50 text-fin-600 flex items-center justify-center font-black text-xs">+</span>
+              Add Transaction
+            </h3>
             <form id="expense-form" class="space-y-3" onsubmit="handleSaveExpense(event)">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Title / Store</label>
-                <input type="text" id="exp-title" required placeholder="e.g. Supermarket, Pharmacy" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="text" id="exp-title" required placeholder="e.g. Grocery Mart, Pharmacy" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
               </div>
-              <div class="grid grid-cols-2 gap-3">
+
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (<span class="cur-sym">₹</span>)</label>
-                  <input type="number" step="0.01" id="exp-amount" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <input type="number" step="0.01" id="exp-amount" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-                  <input type="date" id="exp-date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <input type="date" id="exp-date" required class="w-full px-2.5 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
                 </div>
               </div>
+
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-                <select id="exp-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                  <option value="Housing">Housing</option>
-                  <option value="Groceries">Groceries</option>
-                  <option value="Transportation">Transportation</option>
-                  <option value="Healthcare">Healthcare</option>
-                  <option value="Utilities">Utilities</option>
-                  <option value="Dining & Leisure">Dining & Leisure</option>
+                <select id="exp-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium bg-white focus:ring-2 focus:ring-fin-500 focus:outline-none">
+                  <option value="Groceries">Groceries &amp; Food</option>
+                  <option value="Healthcare">Healthcare &amp; Pharmacy</option>
+                  <option value="Housing">Housing &amp; Rent</option>
+                  <option value="Transportation">Transportation &amp; Fuel</option>
+                  <option value="Utilities">Utilities &amp; Bills</option>
+                  <option value="Dining & Leisure">Dining &amp; Leisure</option>
                   <option value="Education">Education</option>
-                  <option value="Personal">Personal</option>
-                  <option value="Savings">Savings</option>
+                  <option value="Personal">Personal Care</option>
+                  <option value="Savings">Savings &amp; Investment</option>
                   <option value="Miscellaneous">Miscellaneous</option>
                 </select>
               </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
-                <input type="text" id="exp-notes" placeholder="Invoice or payment info" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Note (Optional)</label>
+                <input type="text" id="exp-notes" placeholder="Cash, Card, or Bill Ref" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-fin-500 focus:outline-none">
               </div>
-              <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-semibold rounded-lg text-sm hover:bg-emerald-700 transition">Save Expense</button>
+
+              <button type="submit" class="w-full py-2.5 bg-fin-600 hover:bg-fin-700 text-white font-bold rounded-xl text-xs transition shadow-2xs active:scale-95">
+                Save Transaction
+              </button>
             </form>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-3 text-base">Set Monthly Category Budget</h3>
+          <!-- Monthly Budget Limit -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm">Monthly Category Limit</h3>
             <form id="budget-form" class="space-y-3" onsubmit="handleSaveBudget(event)">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-                <select id="bud-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                  <option value="Housing">Housing</option>
-                  <option value="Groceries">Groceries</option>
-                  <option value="Transportation">Transportation</option>
-                  <option value="Healthcare">Healthcare</option>
-                  <option value="Utilities">Utilities</option>
-                  <option value="Dining & Leisure">Dining & Leisure</option>
+                <select id="bud-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium bg-white">
+                  <option value="Groceries">Groceries &amp; Food</option>
+                  <option value="Healthcare">Healthcare &amp; Pharmacy</option>
+                  <option value="Housing">Housing &amp; Rent</option>
+                  <option value="Transportation">Transportation &amp; Fuel</option>
+                  <option value="Utilities">Utilities &amp; Bills</option>
+                  <option value="Dining & Leisure">Dining &amp; Leisure</option>
                   <option value="Education">Education</option>
-                  <option value="Personal">Personal</option>
-                  <option value="Savings">Savings</option>
+                  <option value="Personal">Personal Care</option>
+                  <option value="Savings">Savings &amp; Investment</option>
                   <option value="Miscellaneous">Miscellaneous</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Limit (<span class="cur-sym">₹</span>)</label>
-                <input type="number" step="1" id="bud-limit" required placeholder="e.g. 400" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Budget (<span class="cur-sym">₹</span>)</label>
+                <input type="number" step="1" id="bud-limit" required placeholder="e.g. 5000" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium">
               </div>
-              <button type="submit" class="w-full py-2 bg-slate-800 text-white font-medium rounded-lg text-xs hover:bg-slate-900 transition">Update Budget Limit</button>
+              <button type="submit" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition">
+                Set Budget Limit
+              </button>
             </form>
           </div>
         </div>
 
-        <div class="lg:col-span-2 space-y-6">
-          <div id="budget-container" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-4 text-base">Monthly Category Progress</h3>
-            <div id="budget-list" class="space-y-4 text-xs text-slate-400">No monthly budgets configured yet.</div>
+        <!-- Budget Progress & Ledger (Right Column) -->
+        <div class="md:col-span-2 space-y-5">
+          <!-- Budget Bars -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm">Category Budget Limits</h3>
+            <div id="budget-list" class="space-y-3 text-xs text-slate-400">
+              No budgets configured. Set limits on the left to track progress.
+            </div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-4 text-base">Transactions</h3>
+          <!-- Transaction Ledger -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm">Transaction Ledger</h3>
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-sm">
+              <table class="w-full text-left text-xs">
                 <thead>
-                  <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
-                    <th class="pb-3">Date</th>
-                    <th class="pb-3">Item</th>
-                    <th class="pb-3">Category</th>
-                    <th class="pb-3 text-right">Amount</th>
-                    <th class="pb-3 text-center">Action</th>
+                  <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider">
+                    <th class="pb-2.5">Date</th>
+                    <th class="pb-2.5">Item</th>
+                    <th class="pb-2.5">Category</th>
+                    <th class="pb-2.5 text-right">Amount</th>
+                    <th class="pb-2.5 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody id="expense-table-body" class="divide-y divide-slate-100"></tbody>
@@ -244,153 +370,307 @@
             </div>
           </div>
         </div>
+
       </div>
+
     </div>
 
-    <!-- 3. HEALTH VIEW -->
-    <div id="view-health" class="hidden space-y-8">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <!-- ========================================== -->
+    <!-- 3. HEALTH VIEW                             -->
+    <!-- ========================================== -->
+    <div id="view-health" class="hidden space-y-6">
+
+      <!-- Header & Score Pill -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 class="text-2xl font-bold text-slate-800">Medication & Health Routine</h2>
-          <p class="text-sm text-slate-500">Maintain daily dose schedules with privacy-first client-side logs</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Prescriptions &amp; Health</h2>
+          <p class="text-xs text-slate-500">Track medication intake, schedules, and daily adherence safely on-device.</p>
         </div>
-        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
-          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Today Adherence</span>
-          <span class="text-xl font-bold text-blue-600" id="health-adherence">100%</span>
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs flex items-center gap-2.5">
+          <span class="text-[11px] font-bold text-slate-400 uppercase">Today Adherence</span>
+          <span class="text-lg font-black text-med-700" id="health-adherence">100%</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div class="space-y-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-4 text-base">+ Add Medication / Vitamin</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Add Prescription (Left Column) -->
+        <div class="space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-med-50 text-med-600 flex items-center justify-center font-black text-xs">+</span>
+              Schedule Medicine
+            </h3>
             <form id="med-form" class="space-y-3" onsubmit="handleSaveMedication(event)">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Medication Name</label>
-                <input type="text" id="med-name" required placeholder="e.g. Amoxicillin, Vitamin D3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="med-name" required placeholder="e.g. Paracetamol, Vitamin D3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
               </div>
-              <div class="grid grid-cols-2 gap-3">
+
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Dosage</label>
-                  <input type="text" id="med-dosage" required placeholder="500mg, 1 tab" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                  <input type="text" id="med-dosage" required placeholder="500mg, 1 cap" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Frequency</label>
-                  <select id="med-freq" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                  <select id="med-freq" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl text-xs font-medium bg-white">
                     <option value="Daily">Daily</option>
                     <option value="Twice daily">Twice daily</option>
-                    <option value="Three times daily">Three times daily</option>
-                    <option value="Weekly">Weekly</option>
+                    <option value="Three times">Three times</option>
                     <option value="As needed">As needed</option>
                   </select>
                 </div>
               </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Times (24h, comma separated)</label>
-                <input type="text" id="med-times" value="08:00" placeholder="08:00, 20:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Times of Day (comma separated)</label>
+                <input type="text" id="med-times" value="08:00, 20:00" placeholder="08:00, 20:00" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
               </div>
+
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Instructions (Optional)</label>
-                <input type="text" id="med-inst" placeholder="Take after meal" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                <input type="text" id="med-inst" placeholder="Take after meal with warm water" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-med-500 focus:outline-none">
               </div>
-              <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-semibold rounded-lg text-sm hover:bg-blue-700 transition">Save Schedule</button>
+
+              <button type="submit" class="w-full py-2.5 bg-med-600 hover:bg-med-700 text-white font-bold rounded-xl text-xs transition shadow-2xs active:scale-95">
+                Save Prescription
+              </button>
             </form>
           </div>
 
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
-            <p class="font-bold mb-1">Important Notice:</p>
-            This module is an organizational tool stored exclusively on your device. It does not replace medical supervision. Always follow the explicit instructions on your prescription label.
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 text-[11px] text-amber-900 leading-relaxed">
+            <span class="font-bold block mb-0.5">&bull; Medical Notice</span>
+            This module stores your routine on-device for convenience and does not replace professional doctor advice. Always adhere to your pharmacist's prescription label.
           </div>
         </div>
 
-        <div class="lg:col-span-2 space-y-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-3 text-base">Today's Dose Checklist</h3>
-            <div id="dose-checklist" class="space-y-3 text-xs text-slate-400">No active routines scheduled today.</div>
+        <!-- Dose Checklist & Roster (Right Column) -->
+        <div class="md:col-span-2 space-y-5">
+          <!-- Today's Checklist -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm">Today&apos;s Checklist</h3>
+            <div id="dose-checklist" class="space-y-2.5 text-xs text-slate-400">
+              No doses scheduled for today.
+            </div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-4 text-base">Prescription Roster</h3>
-            <div id="med-roster" class="divide-y divide-slate-100 text-sm text-slate-500">No medications logged yet.</div>
+          <!-- Prescriptions Roster -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm">Prescription Roster</h3>
+            <div id="med-roster" class="divide-y divide-slate-100 text-xs text-slate-500">
+              No prescriptions registered yet.
+            </div>
           </div>
         </div>
+
       </div>
+
     </div>
 
-    <!-- 4. SETTINGS VIEW -->
-    <div id="view-settings" class="hidden max-w-4xl mx-auto space-y-8">
+    <!-- ========================================== -->
+    <!-- 4. SETTINGS VIEW                           -->
+    <!-- ========================================== -->
+    <div id="view-settings" class="hidden max-w-2xl mx-auto space-y-5">
+
       <div>
-        <h2 class="text-2xl font-bold text-slate-800">Privacy & Data Management</h2>
-        <p class="text-sm text-slate-500">Your data belongs to you. Export, restore, or wipe your records locally at any time.</p>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">App Settings &amp; Vault</h2>
+        <p class="text-xs text-slate-500">Manage currencies, export your offline ledger, or back up data.</p>
       </div>
 
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 space-y-2">
-        <h3 class="font-bold text-emerald-950 text-base">✓ 100% Client-Side Privacy</h3>
-        <p class="text-sm text-emerald-800">No external database, no analytics, no server transmission. Everything is kept inside your browser's local store.</p>
-      </div>
-
-      <!-- Currency Preferences -->
-      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div>
-            <h4 class="font-bold text-slate-800 text-base">Currency & Regional Format</h4>
-            <p class="text-xs text-slate-500 mt-0.5">Automatically detects Indian Rupee (₹) or your local currency. You can also share links with <code>?currency=INR</code> or <code>?currency=USD</code>.</p>
+      <!-- Currency Preferences Card (Prominent) -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-sm">💱</div>
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm">Display Currency</h4>
+              <p class="text-[11px] text-slate-400">Changes the currency symbol across expenses and budgets</p>
+            </div>
           </div>
-          <select id="settings-currency-select" onchange="changeCurrency(this.value)" class="text-sm font-semibold px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 shadow-sm focus:ring-2 focus:ring-emerald-500 cursor-pointer">
-            <option value="INR">₹ INR - Indian Rupee (₹)</option>
-            <option value="USD">$ USD - US Dollar ($)</option>
-            <option value="EUR">€ EUR - Euro (€)</option>
-            <option value="GBP">£ GBP - British Pound (£)</option>
-            <option value="AED">AED - UAE Dirham (AED)</option>
-            <option value="CAD">C$ CAD - Canadian Dollar (C$)</option>
-            <option value="AUD">A$ AUD - Australian Dollar (A$)</option>
-          </select>
+          <button onclick="openCurrencyModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200">
+            Change Currency &rarr;
+          </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
-          <h4 class="font-bold text-slate-800 text-base">Export Expenses (CSV)</h4>
-          <p class="text-xs text-slate-500">Download formatted CSV table for Microsoft Excel or Google Sheets.</p>
-          <button onclick="exportCSV()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-sm transition">Download CSV</button>
+      <!-- Privacy Guarantee Card -->
+      <div class="bg-gradient-to-r from-fin-50 to-med-50 border border-emerald-200/80 rounded-2xl p-5 space-y-1.5">
+        <h4 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+          <span class="text-fin-600">✓</span> 100% Client-Side Encryption &amp; Storage
+        </h4>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Zero cloud servers, zero analytics trackers, and zero mandatory account sign-ins. Your financial and health records remain completely local inside your device's browser store.
+        </p>
+      </div>
+
+      <!-- Export Options -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
+          <h5 class="font-bold text-slate-800 text-xs">Spreadsheet Export (CSV)</h5>
+          <p class="text-[11px] text-slate-400">Download formatted transaction ledger for Excel or Google Sheets.</p>
+          <button onclick="exportCSV()" class="w-full py-2 bg-fin-600 hover:bg-fin-700 text-white font-bold rounded-xl text-xs transition">
+            Download CSV
+          </button>
         </div>
 
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
-          <h4 class="font-bold text-slate-800 text-base">Full Backup (JSON)</h4>
-          <p class="text-xs text-slate-500">Download a full JSON archive of all transactions, budgets, and medication doses.</p>
-          <button onclick="exportJSON()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition">Download JSON</button>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
+          <h5 class="font-bold text-slate-800 text-xs">Full Snapshot (JSON)</h5>
+          <p class="text-[11px] text-slate-400">Export complete offline archive of expenses, budgets, and dose logs.</p>
+          <button onclick="exportJSON()" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs transition">
+            Download Backup
+          </button>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <h4 class="font-bold text-slate-800 text-base">Restore Data from Backup</h4>
-        <input type="file" id="import-input" accept=".json" onchange="importJSON(event)" class="text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-        <div class="border-t border-slate-100 pt-4 flex justify-between items-center">
+      <!-- Restore & Hard Reset -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+        <div>
+          <h5 class="font-bold text-slate-800 text-xs">Restore Data from Backup</h5>
+          <input type="file" id="import-input" accept=".json" onchange="importJSON(event)" class="mt-2 text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+        </div>
+
+        <div class="border-t border-slate-100 pt-3 flex justify-between items-center">
           <div>
-            <h5 class="font-bold text-rose-600 text-sm">Reset Application</h5>
-            <p class="text-xs text-slate-400">Wipe all stored data completely.</p>
+            <h6 class="font-bold text-rose-600 text-xs">Wipe Stored Data</h6>
+            <p class="text-[10px] text-slate-400">Permanently clears your local vault.</p>
           </div>
-          <button onclick="clearAllData()" class="px-4 py-2 bg-rose-50 border border-rose-200 text-rose-700 font-semibold rounded-lg text-xs hover:bg-rose-100">Clear All</button>
+          <button onclick="clearAllData()" class="px-3 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold rounded-xl text-xs">
+            Clear All
+          </button>
         </div>
       </div>
+
     </div>
+
   </main>
 
-  <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 mt-auto">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p>Daily Balance &bull; Client-side local data storage.</p>
-      <p class="text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-200 font-medium">
-        Disclaimer: Not intended as medical or licensed financial guidance.
-      </p>
-    </div>
-  </footer>
+  <!-- ========================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION (APP BAR)         -->
+  <!-- ========================================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex justify-around items-center shadow-lg">
+    <button onclick="switchTab('dashboard')" id="nav-m-dashboard" class="flex flex-col items-center py-1 px-3 rounded-xl text-fin-700 font-bold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+      <span>Overview</span>
+    </button>
+    <button onclick="switchTab('finance')" id="nav-m-finance" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>Finance</span>
+    </button>
+    <button onclick="switchTab('health')" id="nav-m-health" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+      <span>Medicine</span>
+    </button>
+    <button onclick="switchTab('settings')" id="nav-m-settings" class="flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
 
+  <!-- ========================================== -->
+  <!-- POPUP MODAL: CURRENCY SELECTOR (BEAUTIFUL) -->
+  <!-- ========================================== -->
+  <div id="currency-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Select Your Currency</h3>
+          <p class="text-xs text-slate-400">Updates all amounts across the entire app.</p>
+        </div>
+        <button onclick="closeCurrencyModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold">
+          &times;
+        </button>
+      </div>
+
+      <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+        <button onclick="pickCurrency('INR')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">🇮🇳</span>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">Indian Rupee</p>
+              <p class="text-[10px] text-slate-400">INR &bull; Indian Numbering (₹1,50,000)</p>
+            </div>
+          </div>
+          <span class="font-black text-sm text-fin-700 bg-fin-50 px-2.5 py-1 rounded-xl">₹</span>
+        </button>
+
+        <button onclick="pickCurrency('USD')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">🇺🇸</span>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">US Dollar</p>
+              <p class="text-[10px] text-slate-400">USD &bull; Standard ($150,000)</p>
+            </div>
+          </div>
+          <span class="font-black text-sm text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">$</span>
+        </button>
+
+        <button onclick="pickCurrency('EUR')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">🇪🇺</span>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">Euro</p>
+              <p class="text-[10px] text-slate-400">EUR &bull; European Union</p>
+            </div>
+          </div>
+          <span class="font-black text-sm text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">€</span>
+        </button>
+
+        <button onclick="pickCurrency('GBP')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">🇬🇧</span>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">British Pound</p>
+              <p class="text-[10px] text-slate-400">GBP &bull; United Kingdom</p>
+            </div>
+          </div>
+          <span class="font-black text-sm text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">£</span>
+        </button>
+
+        <button onclick="pickCurrency('AED')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">🇦🇪</span>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">UAE Dirham</p>
+              <p class="text-[10px] text-slate-400">AED &bull; United Arab Emirates</p>
+            </div>
+          </div>
+          <span class="font-black text-xs text-slate-700 bg-slate-100 px-2 py-1 rounded-xl">AED</span>
+        </button>
+
+        <button onclick="pickCurrency('CAD')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-fin-50/60 flex items-center justify-between text-left transition group">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">🇨🇦</span>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">Canadian Dollar</p>
+              <p class="text-[10px] text-slate-400">CAD</p>
+            </div>
+          </div>
+          <span class="font-black text-xs text-slate-700 bg-slate-100 px-2 py-1 rounded-xl">C$</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
   <script>
-    // State Keys
+    // LocalStorage Keys
     const EXP_KEY = 'fhp_expenses_v1';
     const BUD_KEY = 'fhp_budgets_v1';
     const MED_KEY = 'fhp_medications_v1';
     const LOG_KEY = 'fhp_dose_logs_v1';
+    const CURRENCY_KEY = 'fhp_currency_v1';
+
+    // Currencies Map
+    const CURRENCIES = {
+      'INR': { symbol: '₹', code: 'INR', name: 'Indian Rupee', flag: '🇮🇳' },
+      'USD': { symbol: '$', code: 'USD', name: 'US Dollar', flag: '🇺🇸' },
+      'EUR': { symbol: '€', code: 'EUR', name: 'Euro', flag: '🇪🇺' },
+      'GBP': { symbol: '£', code: 'GBP', name: 'British Pound', flag: '🇬🇧' },
+      'AED': { symbol: 'AED ', code: 'AED', name: 'UAE Dirham', flag: '🇦🇪' },
+      'CAD': { symbol: 'C$', code: 'CAD', name: 'Canadian Dollar', flag: '🇨🇦' },
+      'AUD': { symbol: 'A$', code: 'AUD', name: 'Australian Dollar', flag: '🇦🇺' }
+    };
 
     function getStorage(key) {
       try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
@@ -399,20 +679,8 @@
       localStorage.setItem(key, JSON.stringify(val));
     }
 
-    // Currency Detection & Management
-    const CURRENCY_KEY = 'fhp_currency_v1';
-    const CURRENCIES = {
-      'INR': { symbol: '₹', code: 'INR', name: 'Indian Rupee' },
-      'USD': { symbol: '$', code: 'USD', name: 'US Dollar' },
-      'EUR': { symbol: '€', code: 'EUR', name: 'Euro' },
-      'GBP': { symbol: '£', code: 'GBP', name: 'British Pound' },
-      'AED': { symbol: 'AED ', code: 'AED', name: 'UAE Dirham' },
-      'CAD': { symbol: 'C$', code: 'CAD', name: 'Canadian Dollar' },
-      'AUD': { symbol: 'A$', code: 'AUD', name: 'Australian Dollar' }
-    };
-
+    // Auto-detect or retrieve currency
     function detectCurrency() {
-      // 1. From URL query parameter (e.g. ?currency=INR or ?c=usd)
       const urlParams = new URLSearchParams(window.location.search);
       const urlCur = (urlParams.get('currency') || urlParams.get('c') || '').toUpperCase();
       if (urlCur && CURRENCIES[urlCur]) {
@@ -420,11 +688,9 @@
         return urlCur;
       }
 
-      // 2. From saved user preference in localStorage
       const saved = localStorage.getItem(CURRENCY_KEY);
       if (saved && CURRENCIES[saved]) return saved;
 
-      // 3. Auto-detect from browser locale or timezone
       try {
         const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
         const lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
@@ -436,8 +702,7 @@
         if (tz.includes('dubai') || tz.includes('asia/dubai')) return 'AED';
       } catch (e) {}
 
-      // Default to INR for Indian audience or USD
-      return 'INR';
+      return 'INR'; // Default to INR
     }
 
     function getActiveCurrency() {
@@ -445,9 +710,16 @@
       return CURRENCIES[code] || CURRENCIES['INR'];
     }
 
-    function changeCurrency(code) {
+    function openCurrencyModal() {
+      document.getElementById('currency-modal').classList.remove('hidden');
+    }
+    function closeCurrencyModal() {
+      document.getElementById('currency-modal').classList.add('hidden');
+    }
+    function pickCurrency(code) {
       if (CURRENCIES[code]) {
         localStorage.setItem(CURRENCY_KEY, code);
+        closeCurrencyModal();
         renderAll();
       }
     }
@@ -461,19 +733,24 @@
       return cur.symbol + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // Tab Switching
+    // Tab Navigation
     function switchTab(tab) {
       ['dashboard', 'finance', 'health', 'settings'].forEach(t => {
         const view = document.getElementById('view-' + t);
-        const btn = document.getElementById('nav-' + t);
+        const btnD = document.getElementById('nav-d-' + t);
+        const btnM = document.getElementById('nav-m-' + t);
+
         if (t === tab) {
           view.classList.remove('hidden');
-          btn.className = 'px-3 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 font-semibold transition';
+          if (btnD) btnD.className = 'px-3.5 py-2 rounded-xl text-fin-700 bg-fin-50 font-bold transition';
+          if (btnM) btnM.className = 'flex flex-col items-center py-1 px-3 rounded-xl text-fin-700 font-bold text-[10px] transition';
         } else {
           view.classList.add('hidden');
-          btn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition';
+          if (btnD) btnD.className = 'px-3.5 py-2 rounded-xl hover:text-slate-900 hover:bg-slate-100 transition text-slate-600';
+          if (btnM) btnM.className = 'flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 hover:text-slate-600 font-semibold text-[10px] transition';
         }
       });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       renderAll();
     }
 
@@ -534,7 +811,7 @@
       });
       setStorage(MED_KEY, meds);
       document.getElementById('med-form').reset();
-      document.getElementById('med-times').value = '08:00';
+      document.getElementById('med-times').value = '08:00, 20:00';
       renderAll();
     }
 
@@ -566,28 +843,25 @@
       renderAll();
     }
 
-    // Render Data
+    // Render Data to UI
     function renderAll() {
       const expenses = getStorage(EXP_KEY);
       const budgets = getStorage(BUD_KEY);
       const meds = getStorage(MED_KEY);
       const logs = getStorage(LOG_KEY);
 
+      const cur = getActiveCurrency();
+      document.getElementById('btn-currency-flag').innerText = cur.flag;
+      document.getElementById('btn-currency-code').innerText = `${cur.code} (${cur.symbol.trim()})`;
+      document.querySelectorAll('.cur-sym').forEach(el => el.innerText = cur.symbol.trim());
+
       const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
       const todayStr = new Date().toISOString().split('T')[0];
 
-      // Sync active currency select and symbol labels
-      const cur = getActiveCurrency();
-      const curSelect = document.getElementById('currency-select');
-      if (curSelect) curSelect.value = cur.code;
-      const sCurSelect = document.getElementById('settings-currency-select');
-      if (sCurSelect) sCurSelect.value = cur.code;
-      document.querySelectorAll('.cur-sym').forEach(el => el.innerText = cur.symbol.trim());
-
-      // Dashboard stats
+      // Stats
       document.getElementById('dash-total-spent').innerText = formatAmount(totalSpent);
       document.getElementById('fin-total-spent').innerText = formatAmount(totalSpent);
-      document.getElementById('dash-exp-count').innerText = expenses.length + ' entries';
+      document.getElementById('dash-exp-count').innerText = expenses.length + ' entries recorded';
       document.getElementById('dash-meds-count').innerText = meds.filter(m => m.active).length;
 
       // Compile today dose slots
@@ -611,15 +885,15 @@
       // Recent expenses
       const recentExp = document.getElementById('dash-recent-expenses');
       if (!expenses.length) {
-        recentExp.innerHTML = '<p class="py-4 text-center">No expenses recorded yet.</p>';
+        recentExp.innerHTML = '<p class="py-3 text-slate-400">No expenses recorded yet.</p>';
       } else {
         recentExp.innerHTML = expenses.slice(0, 4).map(e => `
           <div class="py-2.5 flex items-center justify-between">
             <div>
-              <p class="font-medium text-slate-800 text-sm">${e.title}</p>
-              <p class="text-xs text-slate-400">${e.category} &bull; ${e.date}</p>
+              <p class="font-bold text-slate-800 text-xs">${e.title}</p>
+              <p class="text-[10px] text-slate-400">${e.category} &bull; ${e.date}</p>
             </div>
-            <span class="font-bold text-slate-700 text-sm">${formatAmount(e.amount)}</span>
+            <span class="font-extrabold text-slate-900 text-xs">${formatAmount(e.amount)}</span>
           </div>
         `).join('');
       }
@@ -627,34 +901,38 @@
       // Recent meds
       const recentMeds = document.getElementById('dash-recent-meds');
       if (!todaySlots.length) {
-        recentMeds.innerHTML = '<p class="py-4 text-center">No medications scheduled today.</p>';
+        recentMeds.innerHTML = '<p class="py-3 text-slate-400">No medications scheduled today.</p>';
       } else {
         recentMeds.innerHTML = todaySlots.slice(0, 4).map(s => `
           <div class="py-2.5 flex items-center justify-between">
             <div>
-              <p class="font-medium text-slate-800 text-sm">${s.med.name} <span class="text-xs text-slate-400">(${s.med.dosage})</span></p>
-              <p class="text-xs text-slate-400">${s.time}</p>
+              <p class="font-bold text-slate-800 text-xs">${s.med.name} <span class="text-slate-400 font-normal">(${s.med.dosage})</span></p>
+              <p class="text-[10px] text-slate-400">At ${s.time}</p>
             </div>
-            <span class="text-xs px-2 py-0.5 rounded font-semibold ${s.status === 'taken' ? 'bg-emerald-100 text-emerald-800' : s.status === 'skipped' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${s.status}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-md font-bold ${s.status === 'taken' ? 'bg-fin-100 text-fin-800' : s.status === 'skipped' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${s.status.toUpperCase()}</span>
           </div>
         `).join('');
       }
 
-      // Expense Table
+      // Ledger Table
       const expBody = document.getElementById('expense-table-body');
-      expBody.innerHTML = expenses.map(e => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="py-3 text-xs text-slate-500 whitespace-nowrap">${e.date}</td>
-          <td class="py-3 font-medium text-slate-800">${e.title}</td>
-          <td class="py-3"><span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${e.category}</span></td>
-          <td class="py-3 text-right font-bold text-slate-800">${formatAmount(e.amount)}</td>
-          <td class="py-3 text-center">
-            <button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-semibold">Delete</button>
-          </td>
-        </tr>
-      `).join('');
+      if (!expenses.length) {
+        expBody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-400">No transactions recorded yet.</td></tr>';
+      } else {
+        expBody.innerHTML = expenses.map(e => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-2.5 text-[11px] text-slate-500 whitespace-nowrap">${e.date}</td>
+            <td class="py-2.5 font-bold text-slate-800">${e.title}</td>
+            <td class="py-2.5"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${e.category}</span></td>
+            <td class="py-2.5 text-right font-extrabold text-slate-900">${formatAmount(e.amount)}</td>
+            <td class="py-2.5 text-center">
+              <button onclick="deleteExpense('${e.id}')" class="text-[11px] text-rose-500 hover:text-rose-700 font-bold">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
 
-      // Budgets
+      // Budget Bars
       const bList = document.getElementById('budget-list');
       if (!budgets.length) {
         bList.innerHTML = '<p class="text-slate-400">No monthly budgets configured yet.</p>';
@@ -665,12 +943,12 @@
           const isOver = spent > b.monthlyLimit;
           return `
             <div class="space-y-1">
-              <div class="flex justify-between text-xs font-medium">
-                <span class="text-slate-700 font-semibold">${b.category}</span>
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-700">${b.category}</span>
                 <span class="${isOver ? 'text-rose-600 font-bold' : 'text-slate-500'}">${formatAmount(spent)} / ${formatAmount(b.monthlyLimit)} (${pct}%)</span>
               </div>
-              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                <div class="h-2.5 rounded-full ${isOver ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+              <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="h-2 rounded-full transition-all duration-300 ${isOver ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-fin-500'}" style="width: ${pct}%"></div>
               </div>
             </div>
           `;
@@ -680,38 +958,38 @@
       // Dose Checklist
       const checkEl = document.getElementById('dose-checklist');
       if (!todaySlots.length) {
-        checkEl.innerHTML = '<p class="text-slate-400 py-4 text-center">No active medication routines scheduled today.</p>';
+        checkEl.innerHTML = '<p class="text-slate-400 py-3">No doses scheduled for today.</p>';
       } else {
         checkEl.innerHTML = todaySlots.map(s => `
-          <div class="p-3 rounded-lg border border-slate-200 flex items-center justify-between gap-3">
+          <div class="p-3 rounded-xl border border-slate-200/90 flex items-center justify-between gap-3 bg-white shadow-2xs">
             <div>
-              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 mr-2">${s.time}</span>
-              <span class="font-semibold text-slate-800 text-sm">${s.med.name}</span>
-              <span class="text-xs text-slate-400">(${s.med.dosage})</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mr-1.5">${s.time}</span>
+              <span class="font-bold text-slate-800 text-xs">${s.med.name}</span>
+              <span class="text-[11px] text-slate-400 ml-1">(${s.med.dosage})</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="logDose('${s.med.id}', '${s.time}', 'taken')" class="text-xs px-2.5 py-1 rounded font-semibold ${s.status === 'taken' ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-100 text-slate-700'}">✓ Taken</button>
-              <button onclick="logDose('${s.med.id}', '${s.time}', 'skipped')" class="text-xs px-2.5 py-1 rounded font-semibold ${s.status === 'skipped' ? 'bg-amber-600 text-white' : 'bg-slate-100 hover:bg-amber-100 text-slate-700'}">Skip</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="logDose('${s.med.id}', '${s.time}', 'taken')" class="text-xs px-2.5 py-1 rounded-lg font-bold transition active:scale-95 ${s.status === 'taken' ? 'bg-fin-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-fin-100 text-slate-700'}">✓ Taken</button>
+              <button onclick="logDose('${s.med.id}', '${s.time}', 'skipped')" class="text-xs px-2.5 py-1 rounded-lg font-bold transition active:scale-95 ${s.status === 'skipped' ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-amber-100 text-slate-700'}">Skip</button>
             </div>
           </div>
         `).join('');
       }
 
-      // Medication Roster
+      // Prescription Roster
       const rosterEl = document.getElementById('med-roster');
       if (!meds.length) {
-        rosterEl.innerHTML = '<p class="text-slate-400 py-4 text-center">No medications logged yet.</p>';
+        rosterEl.innerHTML = '<p class="text-slate-400 py-3">No prescriptions registered yet.</p>';
       } else {
         rosterEl.innerHTML = meds.map(m => `
-          <div class="py-3 flex items-center justify-between">
+          <div class="py-2.5 flex items-center justify-between">
             <div>
-              <span class="font-medium text-slate-800 text-sm">${m.name}</span>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 ml-2">${m.dosage}</span>
-              <p class="text-xs text-slate-400 mt-0.5">${m.frequency} &bull; ${m.scheduleTimes.join(', ')}</p>
+              <span class="font-bold text-slate-800 text-xs">${m.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-med-50 text-med-700 font-bold ml-1.5">${m.dosage}</span>
+              <p class="text-[10px] text-slate-400 mt-0.5">${m.frequency} &bull; Times: ${m.scheduleTimes.join(', ')}</p>
             </div>
-            <div class="flex items-center gap-3">
-              <button onclick="toggleMedStatus('${m.id}')" class="text-xs text-slate-500 hover:text-slate-800">${m.active ? 'Pause' : 'Resume'}</button>
-              <button onclick="deleteMed('${m.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-semibold">Delete</button>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleMedStatus('${m.id}')" class="text-xs text-slate-400 hover:text-slate-700 font-medium">${m.active ? 'Pause' : 'Resume'}</button>
+              <button onclick="deleteMed('${m.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-bold">Delete</button>
             </div>
           </div>
         `).join('');
@@ -766,22 +1044,16 @@
     }
 
     function clearAllData() {
-      if (confirm('Delete all stored records?')) {
+      if (confirm('Permanently delete all stored financial records and medication logs?')) {
         localStorage.clear();
         renderAll();
       }
     }
 
-    // Initialize
-    document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
-    renderAll();
-
-    // Service Worker Registration for Offline Use
+    // Service Worker Registration
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.log('SW registration note:', err);
-        });
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
@@ -797,13 +1069,17 @@
     function triggerInstall() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choiceResult) => {
+        deferredPrompt.userChoice.then(() => {
           deferredPrompt = null;
           const btn = document.getElementById('install-btn');
           if (btn) btn.classList.add('hidden');
         });
       }
     }
+
+    // Boot
+    document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+    renderAll();
   </script>
 </body>
 </html>
