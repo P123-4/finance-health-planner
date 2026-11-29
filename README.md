@@ -1,43 +1,99 @@
 # Daily Balance & Health Hub
 
-An offline-first, privacy-focused daily planner that combines personal expense budgeting and medication scheduling in one place.
+> An offline-first, privacy-focused daily planner combining personal expense budgeting and medication scheduling into a single, clean workspace.
 
-## Why This Project?
-Managing daily expenses and keeping up with prescription routines are two common daily chores. Most apps require cloud accounts, display ads, or sync sensitive health records to remote servers. This application keeps all personal records directly on your local device.
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
+[![Local First](https://img.shields.io/badge/Storage-100%25%20Local-blue.svg)](docs/PRIVACY.md)
 
-## Core Features
-* **Expense Manager**: Track purchases across categories (Groceries, Housing, Healthcare, etc.)
-* **Monthly Budgets**: Set spending limits per category with visual progress bars.
-* **Medication Planner**: Schedule prescriptions, dosage, and daily intake times.
-* **Daily Dose Checklist**: One-click dose marking (Taken or Skipped) with adherence tracking.
-* **Data Portability**: Instant CSV export for spreadsheets and JSON backups for offline snapshots.
-* **Privacy by Design**: Zero remote database dependencies; runs locally in your browser or desktop SQLite.
+---
 
-## Monorepo Layout
-* pps/web/: Next.js 14 web application with Tailwind CSS.
-* pps/web/public/index.html: Standalone interactive web app preview that runs immediately in any browser with zero installation.
-* pps/mobile/: React Native Expo companion application.
-* packages/shared/: Shared domain models and TypeScript contracts.
-* packages/database/: SQLite schema definitions and local persistence adapters.
+## 🌐 Try the Live App (Zero Install Required)
 
-## Quick Start
+Once pushed to GitHub, this project automatically deploys to **GitHub Pages**! 
+Anyone can use the planner directly in their browser on desktop or mobile:
+👉 **`https://<your-username>.github.io/finance-health-planner/`**
 
-### Option 1: Standalone Instant Preview (No Node.js Required)
-Simply open pps/web/public/index.html directly in your browser or launch Python's built-in server:
-`ash
+---
+
+## The Real-Life Problem
+Most daily budgeting and health tracking apps come with serious trade-offs:
+1. **Intrusive accounts & remote tracking**: They require your email or phone number and sync personal spending habits and medical prescriptions to third-party ad networks.
+2. **Clutter & feature overload**: Budgeting apps lack medication management, and health apps ignore your monthly healthcare expenses.
+3. **No offline control**: If your connection drops, you can't view your daily checklist or record a quick store receipt.
+
+**Daily Balance & Health Hub** solves this by keeping all data **100% on-device** (in your browser's local store or local SQLite), with zero tracking scripts and instant one-click data exports.
+
+---
+
+## Key Features
+
+### 💰 Finance & Budget Tracker
+* **Expense Logger**: Record expenses with store titles, amounts, dates, and category tags.
+* **Monthly Budgets**: Set spending limits per category with real-time visual progress bars (turns amber at 80%, rose if exceeded).
+* **Expense Ledger**: Filter, search, and delete transactions locally.
+* **Spreadsheet Export**: Export your complete transaction history to a CSV file for Excel or Google Sheets.
+
+### 💊 Health & Medication Routine
+* **Prescription Scheduler**: Record medication names, dosages, frequencies, and scheduled daily times.
+* **Today's Dose Checklist**: Chronological daily list with one-click **"✓ Mark Taken"** or **"Skip"** actions.
+* **Adherence Score**: Visual calculation of today's completed vs. scheduled dose percentage.
+* **Active Roster Management**: Pause, resume, or delete prescriptions anytime.
+
+### 🔒 Privacy & Data Ownership
+* **Zero Telemetry**: No third-party analytics, remote databases, or mandatory accounts.
+* **Full JSON Backup & Restore**: Download an offline JSON snapshot of your entire database or restore from a previous file.
+* **Hard Reset**: One-click wipe of all local data from the settings page.
+
+---
+
+## Project Structure (Monorepo)
+
+```
+finance-health-planner/
+├── .github/workflows/deploy.yml # Automatic GitHub Pages deployment
+├── apps/
+│   ├── web/                     # Next.js 14 Web Application
+│   │   ├── src/app/             # Next.js App Router (Dashboard, Finance, Health, Settings)
+│   │   ├── src/lib/storage.ts   # Local-first client persistence engine
+│   │   └── public/index.html    # Standalone zero-dependency web app for GitHub Pages
+│   └── mobile/                  # React Native + Expo companion application
+├── packages/
+│   ├── shared/                  # Common TypeScript interfaces & domain types
+│   └── database/                # SQLite schema and database adapters
+├── docs/
+│   ├── ARCHITECTURE.md          # Architecture and domain decoupling
+│   └── PRIVACY.md               # Zero-telemetry on-device privacy guarantee
+└── README.md
+```
+
+---
+
+## How to Run Locally
+
+### Option 1: Standalone Web App (No Node.js Required)
+Simply double-click `apps/web/public/index.html` in your file explorer, or serve it locally:
+```bash
 cd apps/web/public
 python -m http.server 3000
-`
-Then navigate to http://localhost:3000.
+```
+Open `http://localhost:3000` in any web browser.
 
-### Option 2: Full Next.js Web Application
-`ash
+### Option 2: Full Next.js Developer Setup (Requires Node.js 18+)
+```bash
+# Install dependencies across all monorepo packages
 npm install
-npm run dev:web
-`
 
-## Disclaimer
-This project is an organizational tracking tool and does not provide medical or financial advice. Always consult certified healthcare professionals regarding medications.
+# Start the web development server
+npm run dev:web
+```
+Open `http://localhost:3000` in your browser.
+
+---
+
+## ⚠️ Medical & Financial Disclaimer
+This application is strictly an organizational and personal productivity tool. It does not provide medical diagnosis, treatment recommendations, or licensed financial advice. Always adhere to the explicit instructions provided by your licensed healthcare physician or pharmacist.
+
+---
 
 ## License
-MIT
+Distributed under the [MIT License](LICENSE).
