@@ -1,6 +1,6 @@
 # Daily Balance & Health Hub
 
-> A simple, privacy-friendly daily planner for your personal expenses and medication routine.
+> A simple, private daily planner for your expenses and medication — works like a phone app, no sign-up needed.
 
 [![Open & Install App](https://img.shields.io/badge/🚀_LAUNCH_APP-Open_Daily_Planner-059669?style=for-the-badge)](https://p123-4.github.io/finance-health-planner/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -10,56 +10,65 @@
 
 ## 📱 Launch & Install the App (Zero Sign-up)
 
-Use the planner directly on any phone, tablet, or laptop:
+👉 **[Click Here to Open the App](https://p123-4.github.io/finance-health-planner/)**
 
-👉 ### **[Click Here to Open Daily Planner](https://p123-4.github.io/finance-health-planner/)**
+### How to Install on Your Phone (Works Like a Real App):
 
-### 📲 How to Install as an App on Your Phone:
-* **Android (Chrome / Edge / Samsung Internet)**:
-  1. Open the link above.
-  2. Tap the button in the top navigation bar: **"📱 Install App"** (or tap `⋮` Menu > **Install app**).
-* **iPhone & iPad (Safari)**:
-  1. Open the link above in Safari.
-  2. Tap the **Share** button (square with arrow pointing up at the bottom).
-  3. Scroll down and tap **"Add to Home Screen"**.
+**Android (Chrome / Edge / Samsung Internet):**
+1. Open the link above in your browser.
+2. Tap the **"📱 Install App"** button in the top bar — or tap the ⋮ menu → **"Install app"**.
 
-> ✨ **Result**: A clean **"Daily Planner"** app icon appears on your home screen. It opens full-screen like an App Store app with no browser address bar and works 100% offline.
+**iPhone & iPad (Safari only):**
+1. Open the link above in **Safari** (not Chrome).
+2. Tap the **Share button** (the box with an arrow at the bottom of the screen).
+3. Scroll down and tap **"Add to Home Screen"**.
 
----
-
-## 💱 Multi-Currency Support (₹, $, €, £, and more)
-
-You can switch currencies anytime directly inside the app:
-* **One-Click Switcher**: Tap the currency selector in the top bar to switch between **₹ INR (Rupee)**, **$ USD (Dollar)**, **€ EUR (Euro)**, **£ GBP (Pound)**, **AED**, **C$ CAD**, or **A$ AUD**.
-* **Automatic Detection**: Defaults to Indian Rupee (₹) in India and adapts automatically to your local region.
-* All expense totals, transaction ledgers, and category budget bars update instantly to your selected currency.
+> ✨ A **"Daily Planner"** icon will appear on your home screen. It opens full-screen, works offline, and feels exactly like an app you downloaded from the store.
 
 ---
 
-## Why Use This App?
+## 💱 Currency (₹ Rupees, $ Dollars, € Euros & More)
 
-Most budgeting and health tracking apps require your email or phone number and sync personal spending habits and medical prescriptions to remote third-party ad networks.
+The app **automatically shows Rupees (₹)** if you're in India.
 
-**Daily Balance & Health Hub** keeps everything **100% on your device**:
-1. **Zero External Tracking**: No remote databases, no analytics, no tracking cookies.
-2. **Works Completely Offline**: Record daily expenses or check off doses even with no internet connection.
-3. **Data Ownership**: Export an Excel-ready CSV spreadsheet or full JSON backup file anytime.
+To switch currency:
+- Tap the **flag + currency button** in the top-right corner of the app (e.g. 🇮🇳 INR).
+- A popup opens — just tap your preferred currency from the list.
+- Or go to the **Settings tab** (bottom nav) → tap "Change Currency".
+
+Supported: ₹ INR · $ USD · € EUR · £ GBP · AED · C$ CAD · A$ AUD
 
 ---
 
-## Key Features
+## What Can You Do With This App?
 
-### 💰 Expense & Budget Tracker
-* **Quick Expense Entry**: Record transactions with store titles, amounts, dates, and category tags.
-* **Monthly Budgets**: Set spending limits per category with visual progress bars that warn you before exceeding limits.
-* **Expense Ledger**: Search, filter by category, and delete transactions locally.
-* **Excel / Spreadsheet Export**: Download your full history as a CSV spreadsheet.
+### 💰 Track Your Spending
+- Add expenses with a name, amount, date, and category (Food, Transport, etc.)
+- Set monthly budgets per category — the app shows a progress bar so you don't overspend.
+- Search & filter your expense history.
+- Download your data as a CSV (opens in Excel or Google Sheets).
 
-### 💊 Medication & Dose Checklist
-* **Prescription Scheduler**: Enter medicine names, dosages, frequencies, and scheduled daily intake times.
-* **Today's Dose Checklist**: Chronological daily list with one-tap **"✓ Mark Taken"** or **"Skip"** actions.
-* **Adherence Score**: Visual calculation of today's completed doses versus scheduled doses.
-* **Active Medicine Roster**: Pause, resume, or delete prescriptions anytime.
+### 💊 Manage Your Medicines
+- Add medicines with dosage, frequency, and time of day.
+- Each day shows a checklist — tap **"✓ Mark Taken"** or **"Skip"** for each dose.
+- See your daily adherence score at a glance.
+
+### 📊 Overview Dashboard
+- Quick summary of total spending, budget status, and today's medicine checklist — all on one screen.
+
+---
+
+## Why Not Just Use Another App?
+
+Most budgeting and health apps:
+- Require you to create an account with your email or phone
+- Upload your spending and medical data to their servers
+- Show you ads based on your habits
+
+**Daily Balance & Health Hub** is different:
+- ✅ Everything stays **only on your device** — no accounts, no servers, no tracking.
+- ✅ Works **offline** — no internet needed after the first load.
+- ✅ You can **delete the app** (clear browser data) and all your data is gone — no trace left anywhere.
 
 ---
 
@@ -70,18 +79,16 @@ Most budgeting and health tracking apps require your email or phone number and s
 git clone https://github.com/P123-4/finance-health-planner.git
 cd finance-health-planner
 
-# 2. Install dependencies
-npm install
-
-# 3. Start development server
-npm run dev:web
+# 2. Preview locally (Python required)
+cd apps/web/public
+python -m http.server 8080
 ```
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:8080` in your browser.
 
 ---
 
-## ⚠️ Medical & Financial Disclaimer
-This application is strictly an organizational productivity tool. It does not provide medical diagnosis, prescription advice, or licensed financial counseling. Always follow the explicit instructions provided by your licensed physician or pharmacist.
+## ⚠️ Disclaimer
+This app is a personal organizer only — it does **not** provide medical or financial advice. Always follow your doctor's and pharmacist's instructions.
 
 ---
 
