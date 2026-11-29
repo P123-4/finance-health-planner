@@ -1,0 +1,19 @@
+{
+  "name": "Finance & Health Daily Planner",
+  "short_name": "Daily Planner",
+  "description": "Privacy-first daily balance and medication management",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
