@@ -1,89 +1,88 @@
 # Daily Balance & Health Hub
 
-> An offline-first, privacy-focused daily planner combining personal expense budgeting and medication scheduling into a single, clean workspace.
+> A simple, privacy-friendly daily planner for your personal expenses and medication routine.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Local First](https://img.shields.io/badge/Storage-100%25%20Local-blue.svg)](docs/PRIVACY.md)
-
----
-
-## 🌐 Try the Live App (Zero Install Required)
-
-Once pushed to GitHub, this project automatically deploys to **GitHub Pages**! 
-Anyone can use the planner directly in their browser on desktop or mobile:
-👉 **`https://<your-username>.github.io/finance-health-planner/`**
+[![Open & Install App](https://img.shields.io/badge/🚀_LAUNCH_APP-Click_Here_to_Open-059669?style=for-the-badge)](https://p123-4.github.io/finance-health-planner/)
+[![Open in Indian Rupee](https://img.shields.io/badge/🇮🇳_INR_(₹)-Open_Rupee_Mode-blue?style=for-the-badge)](https://p123-4.github.io/finance-health-planner/?currency=INR)
+[![Open in Dollars](https://img.shields.io/badge/🇺🇸_USD_($)-Open_Dollar_Mode-slate?style=for-the-badge)](https://p123-4.github.io/finance-health-planner/?currency=USD)
 
 ---
 
-## The Real-Life Problem
-Most daily budgeting and health tracking apps come with serious trade-offs:
-1. **Intrusive accounts & remote tracking**: They require your email or phone number and sync personal spending habits and medical prescriptions to third-party ad networks.
-2. **Clutter & feature overload**: Budgeting apps lack medication management, and health apps ignore your monthly healthcare expenses.
-3. **No offline control**: If your connection drops, you can't view your daily checklist or record a quick store receipt.
+## 📱 Open & Install the App (No Sign-up Needed)
 
-**Daily Balance & Health Hub** solves this by keeping all data **100% on-device** (in your browser's local store or local SQLite), with zero tracking scripts and instant one-click data exports.
+You do **not** need to download code, install software, or create an account. Open the app directly on your phone, tablet, or computer:
 
----
+👉 ### **[Click Here to Open Daily Planner](https://p123-4.github.io/finance-health-planner/)**
 
-## Key Features
+### 📲 How to Add to Your Phone Home Screen:
+* **Android (Chrome / Edge / Samsung Internet)**:
+  1. Open the link above.
+  2. Tap the button at the top: **"📱 Install App"** (or tap the 3 dots in Chrome > **Install app**).
+  3. Tap **Install**.
+* **iPhone & iPad (Safari)**:
+  1. Open the link above in Safari.
+  2. Tap the **Share** button (the square with an arrow pointing up at the bottom).
+  3. Scroll down and tap **"Add to Home Screen"**.
 
-### 💰 Finance & Budget Tracker
-* **Expense Logger**: Record expenses with store titles, amounts, dates, and category tags.
-* **Monthly Budgets**: Set spending limits per category with real-time visual progress bars (turns amber at 80%, rose if exceeded).
-* **Expense Ledger**: Filter, search, and delete transactions locally.
-* **Spreadsheet Export**: Export your complete transaction history to a CSV file for Excel or Google Sheets.
-
-### 💊 Health & Medication Routine
-* **Prescription Scheduler**: Record medication names, dosages, frequencies, and scheduled daily times.
-* **Today's Dose Checklist**: Chronological daily list with one-click **"✓ Mark Taken"** or **"Skip"** actions.
-* **Adherence Score**: Visual calculation of today's completed vs. scheduled dose percentage.
-* **Active Roster Management**: Pause, resume, or delete prescriptions anytime.
-
-### 🔒 Privacy & Data Ownership
-* **Zero Telemetry**: No third-party analytics, remote databases, or mandatory accounts.
-* **Full JSON Backup & Restore**: Download an offline JSON snapshot of your entire database or restore from a previous file.
-* **Hard Reset**: One-click wipe of all local data from the settings page.
+> ✨ **What happens**: It adds an app icon called **"Daily Planner"** to your phone's home screen. When you tap it, it launches full-screen like an app downloaded from the App Store, with no browser bar and zero mention of GitHub.
 
 ---
 
-## Project Structure (Monorepo)
+## 🇮🇳 Currency & Region Support
 
-```
-finance-health-planner/
-├── .github/workflows/deploy.yml # Automatic GitHub Pages deployment
-├── apps/
-│   ├── web/                     # Next.js 14 Web Application
-│   │   ├── src/app/             # Next.js App Router (Dashboard, Finance, Health, Settings)
-│   │   ├── src/lib/storage.ts   # Local-first client persistence engine
-│   │   └── public/index.html    # Standalone zero-dependency web app for GitHub Pages
-│   └── mobile/                  # React Native + Expo companion application
-├── packages/
-│   ├── shared/                  # Common TypeScript interfaces & domain types
-│   └── database/                # SQLite schema and database adapters
-├── docs/
-│   ├── ARCHITECTURE.md          # Architecture and domain decoupling
-│   └── PRIVACY.md               # Zero-telemetry on-device privacy guarantee
-└── README.md
-```
+The app automatically detects your location:
+* **In India**: Automatically defaults to **Indian Rupee (`₹`)** with Indian number formatting (e.g., `₹1,50,000.00`).
+* **Anywhere else**: Automatically adapts to your local currency.
+* **Instant Currency Switcher**: Tap the dropdown in the top header at any time to switch between **₹ INR**, **$ USD**, **€ EUR**, **£ GBP**, **AED**, **C$ CAD**, or **A$ AUD**.
+
+### Direct Currency Links:
+* 🇮🇳 **Rupee Mode (₹)**: [https://p123-4.github.io/finance-health-planner/?currency=INR](https://p123-4.github.io/finance-health-planner/?currency=INR)
+* 🇺🇸 **Dollar Mode ($)**: [https://p123-4.github.io/finance-health-planner/?currency=USD](https://p123-4.github.io/finance-health-planner/?currency=USD)
+* 🇪🇺 **Euro Mode (€)**: [https://p123-4.github.io/finance-health-planner/?currency=EUR](https://p123-4.github.io/finance-health-planner/?currency=EUR)
+* 🇬🇧 **Pound Mode (£)**: [https://p123-4.github.io/finance-health-planner/?currency=GBP](https://p123-4.github.io/finance-health-planner/?currency=GBP)
 
 ---
 
-## How to Run Locally
+## Why Use This App?
 
-### Option 1: Standalone Web App (No Node.js Required)
-Simply double-click `apps/web/public/index.html` in your file explorer, or serve it locally:
+Most budgeting and medication reminder apps require your email or phone number and sync personal spending habits and medical prescriptions to third-party ad networks.
+
+**Daily Balance & Health Hub** keeps everything **100% on your device**:
+1. **Zero External Tracking**: No servers, no advertising cookies, no data sharing.
+2. **Works Completely Offline**: Add expenses or check off medications even with no internet connection.
+3. **Your Data is Yours**: Download an Excel-ready CSV spreadsheet or full JSON backup file with one click anytime.
+
+---
+
+## Main Features
+
+### 💰 Expense & Budget Tracker
+* **Quick Expense Entry**: Add expenses with store titles, amounts, dates, and category tags.
+* **Monthly Budgets**: Set spending limits per category with visual progress bars (warns you when approaching limits).
+* **Expense Ledger**: Inspect, filter by category, and delete transactions locally.
+* **Excel / Spreadsheet Export**: One-click download of your complete history formatted for Microsoft Excel or Google Sheets.
+
+### 💊 Medication & Dose Checklist
+* **Prescription Scheduler**: Enter medicine names, dosages, frequencies, and scheduled daily times.
+* **Today's Dose Checklist**: Chronological daily list with one-tap **"✓ Mark Taken"** or **"Skip"** buttons.
+* **Adherence Score**: Visual calculation of today's completed doses versus scheduled doses.
+* **Active Medicine Roster**: Pause, resume, or delete prescriptions anytime.
+
+---
+
+## 💻 For Developers (Run Locally)
+
+If you are a programmer and want to run the full Next.js development server:
+
 ```bash
-cd apps/web/public
-python -m http.server 3000
-```
-Open `http://localhost:3000` in any web browser.
+# 1. Clone the repository
+git clone https://github.com/P123-4/finance-health-planner.git
+cd finance-health-planner
 
-### Option 2: Full Next.js Developer Setup (Requires Node.js 18+)
-```bash
-# Install dependencies across all monorepo packages
+# 2. Install dependencies
 npm install
 
-# Start the web development server
+# 3. Start development server
 npm run dev:web
 ```
 Open `http://localhost:3000` in your browser.
@@ -91,7 +90,7 @@ Open `http://localhost:3000` in your browser.
 ---
 
 ## ⚠️ Medical & Financial Disclaimer
-This application is strictly an organizational and personal productivity tool. It does not provide medical diagnosis, treatment recommendations, or licensed financial advice. Always adhere to the explicit instructions provided by your licensed healthcare physician or pharmacist.
+This application is an organizational productivity tool. It does not provide medical diagnosis, prescription advice, or licensed financial counseling. Always follow the explicit instructions provided by your licensed physician or pharmacist.
 
 ---
 
